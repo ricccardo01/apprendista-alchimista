@@ -34,9 +34,25 @@ Le profondità, vicino alla Camera del Sigillo.
 | Apprendista Corrotto | Mercurio | Un altro allievo del maestro, impazzito per i vapori di mercurio respirati vicino alla fornace. |
 | Mummia di Sale | Sale | Il maestro conservava sotto sale i corpi degli esperimenti più vecchi, vicino alla porta sigillata. |
 
-Nel codice sono tutti oggetti della classe `NemicoComune`: cambiano nome, elemento, vita, reagenti e mosse. Il quarto piano di ogni zona sarà del guardiano. Finché non aggiungo i guardiani, lì si incontra uno dei tre nemici comuni della zona, scelto a caso.
+Nel codice sono tutti oggetti della classe `NemicoComune`: cambiano nome, elemento, vita, reagenti e mosse.
 
-Nei primi tre piani di una zona incontro tutti e tre i nemici, ma l'ordine cambia a ogni partita.
+Nei primi tre piani di una zona incontro tutti e tre i nemici, ma l'ordine cambia a ogni partita. Il quarto piano di ogni zona è del guardiano.
+
+## Guardiani (piani 4, 8 e 12)
+
+Ogni zona finisce con un guardiano, più forte dei nemici comuni e con un comportamento tutto suo. Vincere contro un guardiano dà il doppio dell'esperienza. Anche l'elemento dei guardiani non si vede all'inizio: viene scelto a caso all'inizio della partita, quindi cambia da una partita all'altra.
+
+| Guardiano | Zona | Vita | Reagenti | Mosse (danno) | Comportamento |
+|---|---|---|---|---|---|
+| Golem di Piombo | Cantine | 70 | 0 | Pugno di Piombo (16), Riposo | Attacca un turno sì e uno no, cominciando dal pugno. |
+| Maestro Caduto | Laboratorio | 80 | 10 | Colpo di Bastone (10), Formula Proibita (16, costa 6) | A metà vita o meno cambia elemento e i suoi colpi fanno una volta e mezza il danno. |
+| Chimera dell'Alambicco | Fornace | 95 | 10 | Artigli (12), Soffio dell'Alambicco (18, costa 6) | Dopo ogni fiala che la colpisce prende l'elemento di quella fiala. |
+
+- **Golem di Piombo**: un vecchio golem che il maestro usava per spostare i barili più pesanti. È di piombo, il metallo più lento: per questo dopo ogni pugno deve riposare.
+- **Maestro Caduto**: il maestro stesso, trasformato dai suoi esperimenti. A metà dello scontro perde il controllo e cambia natura.
+- **Chimera dell'Alambicco**: una creatura nata dentro un alambicco, fatta dei resti di tutte le sostanze che ci sono passate. Assorbe quello che le lanci.
+
+I colpi del Maestro e della Chimera hanno sempre l'elemento che il guardiano ha in quel momento. I numeri sono provvisori.
 
 ## Numeri e mosse
 

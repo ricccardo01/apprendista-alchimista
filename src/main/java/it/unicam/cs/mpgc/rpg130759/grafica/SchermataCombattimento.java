@@ -60,15 +60,20 @@ public class SchermataCombattimento {
      * Costruisce la schermata per uno scontro e la mostra nello stato iniziale.
      *
      * @param combattimento lo scontro da mostrare
+     * @param titolo dove si svolge lo scontro, per esempio "Piano 4 - Cantine - Guardiano"
      * @param allaFine cosa fare appena lo scontro finisce, prima che il giocatore prema "Continua"
      * @param alTermine cosa fare quando, a scontro finito, il giocatore preme "Continua"
      */
-    public SchermataCombattimento(Combattimento combattimento, Runnable allaFine, Runnable alTermine) {
+    public SchermataCombattimento(Combattimento combattimento, String titolo,
+                                  Runnable allaFine, Runnable alTermine) {
         this.combattimento = Objects.requireNonNull(combattimento, "Il combattimento è obbligatorio");
         this.allaFine = Objects.requireNonNull(allaFine);
         Objects.requireNonNull(alTermine);
         continua.setOnAction(evento -> alTermine.run());
         radice.setPadding(new Insets(SPAZIO));
+        Label etichettaTitolo = new Label(Objects.requireNonNull(titolo));
+        etichettaTitolo.setStyle(Aspetto.STILE_TESTO + " -fx-font-weight: bold;");
+        radice.setTop(etichettaTitolo);
         radice.setCenter(creaCentro());
         radice.setRight(creaRegistro());
         radice.setBottom(creaFondo());

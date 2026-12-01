@@ -1,6 +1,7 @@
 package it.unicam.cs.mpgc.rpg130759.modello;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -24,6 +25,34 @@ class GeneratoreNemiciPerZonaTest {
             assertEquals(primo.creaNemico(piano).getNome(), secondo.creaNemico(piano).getNome());
         }
         assertEquals(123, secondo.getSeme());
+    }
+
+    @Test
+    void nellUltimoPianoDiOgniZonaCeIlGuardiano() {
+        GeneratoreNemiciPerZona generatore = new GeneratoreNemiciPerZona(5);
+
+        assertInstanceOf(GolemDiPiombo.class, generatore.creaNemico(4));
+        assertInstanceOf(MaestroCaduto.class, generatore.creaNemico(8));
+        assertInstanceOf(ChimeraDellAlambicco.class, generatore.creaNemico(12));
+    }
+
+    /**
+     * Anche se nel frattempo i nemici hanno usato il generatore casuale per scegliere
+     * le mosse, i guardiani ricreati con lo stesso seme hanno lo stesso elemento:
+     * dopo un caricamento il guardiano resta quello di prima.
+     */
+    @Test
+    void conLoStessoSemeIGuardianiHannoLoStessoElemento() {
+        for (long seme = 0; seme < 20; seme++) {
+            GeneratoreNemiciPerZona primo = new GeneratoreNemiciPerZona(seme);
+            GeneratoreNemiciPerZona secondo = new GeneratoreNemiciPerZona(seme);
+            for (int turno = 0; turno < 10; turno++) {
+                primo.creaNemico(1).scegliAzione();
+            }
+            for (int piano = 4; piano <= Zona.ULTIMO_PIANO; piano += Zona.PIANI_PER_ZONA) {
+                assertEquals(primo.creaNemico(piano).getElemento(), secondo.creaNemico(piano).getElemento());
+            }
+        }
     }
 
     @Test
@@ -53,10 +82,10 @@ class GeneratoreNemiciPerZonaTest {
     }
 
     @Test
-    void iNemiciDellaFornaceSonoPiuForti() {
+    void iNemiciComuniDellaFornaceSonoPiuForti() {
         GeneratoreNemiciPerZona generatore = new GeneratoreNemiciPerZona(7);
-        for (int cantina = 1; cantina <= 4; cantina++) {
-            for (int fornace = 9; fornace <= 12; fornace++) {
+        for (int cantina = 1; cantina <= 3; cantina++) {
+            for (int fornace = 9; fornace <= 11; fornace++) {
                 assertTrue(generatore.creaNemico(fornace).getVitaMassima()
                         > generatore.creaNemico(cantina).getVitaMassima());
             }

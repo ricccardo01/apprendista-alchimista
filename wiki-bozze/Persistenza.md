@@ -80,9 +80,11 @@ Nella cartella dell'utente, in `.apprendista-alchimista/salvataggio.json`. Il pe
 
 `carica()` restituisce un `Optional` vuoto se il file non c'è, se è vuoto, se non è un JSON valido o se contiene valori impossibili (per esempio 500 punti vita). Il gioco parte comunque e si comincia una partita nuova. I valori li controllano i costruttori di `Alchimista` e `Partita`, gli stessi che usa il gioco: una partita caricata rispetta le stesse regole di una partita nuova.
 
-## Un limite noto
+## Un errore trovato e corretto
 
-Nei piani 4, 8 e 12, per ora, il nemico è uno dei tre della zona pescato a caso al momento, con lo stesso generatore casuale che i nemici usano per scegliere le mosse. Dopo un caricamento quel generatore riparte dal seme, quindi in quei piani può uscire un nemico diverso da quello di prima. Nei piani normali invece il nemico è sempre lo stesso: l'ho controllato con una prova automatica su 500 partite. Non l'ho corretto perché in quei piani arriveranno i guardiani, che sono fissi. La regola che ne ho ricavato: quello che è casuale e deve restare uguale dopo un caricamento va deciso dal seme all'inizio della partita.
+Prima dei guardiani, nei piani 4, 8 e 12 il nemico era uno dei tre della zona, pescato a caso solo quando ci si arrivava. Usavo lo stesso generatore casuale che i nemici usano per scegliere le mosse. Dopo un caricamento quel generatore riparte dal seme, quindi in quei piani poteva uscire un nemico diverso da quello di prima. Nei piani normali invece il nemico era sempre lo stesso: l'ho controllato con una prova automatica su 500 partite.
+
+L'errore è sparito con i guardiani. In quei piani ora c'è sempre il guardiano della zona, e il suo elemento si sceglie nel costruttore del generatore, subito dopo aver mescolato l'ordine dei nemici. Un test controlla che i guardiani restino uguali anche dopo che i nemici hanno usato il generatore per scegliere le mosse. La regola che ne ho ricavato: quello che è casuale e deve restare uguale dopo un caricamento va deciso dal seme all'inizio della partita.
 
 ## Estensioni future
 

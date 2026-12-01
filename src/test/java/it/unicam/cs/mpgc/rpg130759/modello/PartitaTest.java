@@ -147,6 +147,16 @@ class PartitaTest {
         assertTrue(partita.getProposte().isEmpty());
     }
 
+    @Test
+    void ilPianoDelGuardianoDaIlDoppioDellEsperienza() {
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, 4);
+        vinciLoScontro(partita);
+
+        partita.passaAlPianoSuccessivo();
+
+        assertEquals(2 * Zona.CANTINE.getEsperienzaPerScontro(), alchimista.getEsperienza());
+    }
+
     /**
      * Porta l'alchimista a un passo dal livello 2 e lo fa scendere di un piano,
      * così sale di livello e riceve le proposte.

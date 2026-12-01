@@ -1,6 +1,8 @@
 package it.unicam.cs.mpgc.rpg130759.modello;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  * Un combattente controllato dal gioco, che decide da solo la mossa del suo turno.
@@ -39,6 +41,24 @@ public abstract class Nemico extends Combattente {
     @Override
     public List<Azione> getAzioni() {
         return azioni;
+    }
+
+    /**
+     * Sceglie a caso una mossa tra quelle che il nemico può pagare adesso.
+     * C'è sempre almeno la mossa gratuita, quindi la scelta non resta mai vuota.
+     * Lo usano i nemici che non hanno una strategia propria.
+     *
+     * @param caso il generatore di numeri casuali del nemico
+     * @return la mossa scelta
+     */
+    protected Azione scegliACaso(Random caso) {
+        List<Azione> pagabili = new ArrayList<>();
+        for (Azione azione : azioni) {
+            if (haReagenti(azione.getCosto())) {
+                pagabili.add(azione);
+            }
+        }
+        return pagabili.get(caso.nextInt(pagabili.size()));
     }
 
     /**

@@ -107,7 +107,7 @@ public class Partita {
         if (!combattimento.isVinto()) {
             throw new IllegalStateException("Lo scontro del piano non è ancora vinto");
         }
-        boolean salito = alchimista.aggiungiEsperienza(getZona().getEsperienzaPerScontro());
+        boolean salito = alchimista.aggiungiEsperienza(Zona.esperienzaDelPiano(piano));
         proposte = salito ? ricettario.proponi(alchimista) : List.of();
         alchimista.rimuoviEffetti();
         alchimista.cura((int) Math.round(alchimista.getVitaMassima() * RECUPERO_VITA_TRA_PIANI));

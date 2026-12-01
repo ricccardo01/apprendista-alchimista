@@ -70,12 +70,16 @@ public class SchermataTraPiani {
     }
 
     /**
-     * Se il nuovo piano è il primo della sua zona, annuncia il cambio di zona.
+     * Se il nuovo piano è il primo della sua zona annuncia il cambio di zona,
+     * se è quello del guardiano avvisa il giocatore.
      */
     private static String testoZona(int piano) {
         String zonaAttuale = Aspetto.nomeDi(Zona.delPiano(piano));
         if (Zona.posizioneNellaZona(piano) == 0) {
             return "Entri in una nuova zona: " + zonaAttuale;
+        }
+        if (Zona.isPianoDelGuardiano(piano)) {
+            return "Zona: " + zonaAttuale + ". Nel prossimo piano ti aspetta il guardiano.";
         }
         return "Zona: " + zonaAttuale;
     }

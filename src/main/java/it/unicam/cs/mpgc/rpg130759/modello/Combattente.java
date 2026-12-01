@@ -13,7 +13,7 @@ import java.util.Objects;
  */
 public abstract class Combattente {
     private final String nome;
-    private final Elemento elemento;
+    private Elemento elemento;
     private int vitaMassima;
     private int reagentiMassimi;
     private int vita;
@@ -49,6 +49,16 @@ public abstract class Combattente {
 
     public Elemento getElemento() {
         return elemento;
+    }
+
+    /**
+     * Cambia l'elemento del combattente. Serve ai nemici che si trasformano
+     * durante lo scontro, come il Maestro Caduto e la Chimera dell'Alambicco.
+     *
+     * @param nuovo il nuovo elemento, mai null
+     */
+    protected void cambiaElemento(Elemento nuovo) {
+        elemento = Objects.requireNonNull(nuovo, "L'elemento è obbligatorio");
     }
 
     public int getVitaMassima() {

@@ -1,7 +1,9 @@
 package it.unicam.cs.mpgc.rpg130759.modello;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -23,6 +25,17 @@ class ZonaTest {
         assertEquals(3, Zona.posizioneNellaZona(4));
         assertEquals(0, Zona.posizioneNellaZona(5));
         assertEquals(3, Zona.posizioneNellaZona(12));
+    }
+
+    @Test
+    void ilGuardianoStaNellUltimoPianoDiOgniZonaEValeIlDoppio() {
+        assertFalse(Zona.isPianoDelGuardiano(3));
+        assertTrue(Zona.isPianoDelGuardiano(4));
+        assertTrue(Zona.isPianoDelGuardiano(8));
+        assertTrue(Zona.isPianoDelGuardiano(12));
+        assertEquals(40, Zona.esperienzaDelPiano(3));
+        assertEquals(80, Zona.esperienzaDelPiano(4));
+        assertEquals(160, Zona.esperienzaDelPiano(12));
     }
 
     @Test

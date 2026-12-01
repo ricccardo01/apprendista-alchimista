@@ -8,9 +8,10 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Crea i nemici comuni di ogni zona: tre per zona, uno per principio.
- * Nei primi piani di una zona si incontrano tutti e tre, una volta sola,
- * in un ordine mescolato all'inizio della partita.
+ * Crea i nemici di ogni zona: tre nemici comuni, uno per principio, e un guardiano.
+ * Nei primi piani di una zona si incontrano tutti e tre i nemici comuni, una volta sola,
+ * in un ordine mescolato all'inizio della partita; nell'ultimo piano c'è il guardiano.
+ * Anche gli elementi dei guardiani si decidono all'inizio della partita.
  * Nelle zone più profonde i nemici hanno più vita e colpiscono più forte.
  * I numeri sono provvisori e si sistemano nel bilanciamento.
  */
@@ -23,11 +24,16 @@ public class GeneratoreNemiciPerZona implements GeneratoreNemici {
     private final long seme;
     private final Random caso;
     private final Map<Zona, List<Elemento>> ordinePerZona = new EnumMap<>(Zona.class);
+    private final Elemento elementoGolem;
+    private final Elemento primoElementoMaestro;
+    private final Elemento secondoElementoMaestro;
+    private final Elemento elementoChimera;
 
     /**
-     * Mescola subito l'ordine dei nemici di ogni zona. Con lo stesso seme
-     * l'ordine è sempre lo stesso: così una partita caricata ritrova i nemici
-     * che le mancavano e non quelli già sconfitti.
+     * Mescola subito l'ordine dei nemici di ogni zona e sceglie gli elementi
+     * dei guardiani. Con lo stesso seme le scelte sono sempre le stesse:
+     * così una partita caricata ritrova i nemici che le mancavano,
+     * non quelli già sconfitti, e lo stesso guardiano.
      *
      * @param seme il numero da cui nasce il generatore casuale, usato anche dai nemici per scegliere le mosse
      */
@@ -39,6 +45,16 @@ public class GeneratoreNemiciPerZona implements GeneratoreNemici {
             Collections.shuffle(ordine, caso);
             ordinePerZona.put(zona, ordine);
         }
+        elementoGolem = principioACaso();
+        List<Elemento> elementiMaestro = new ArrayList<>(PRINCIPI);
+        Collections.shuffle(elementiMaestro, caso);
+        primoElementoMaestro = elementiMaestro.get(0);
+        secondoElementoMaestro = elementiMaestro.get(1);
+        elementoChimera = principioACaso();
+    }
+
+    private Elemento principioACaso() {
+        return PRINCIPI.get(caso.nextInt(PRINCIPI.size()));
     }
 
     @Override
@@ -47,20 +63,25 @@ public class GeneratoreNemiciPerZona implements GeneratoreNemici {
     }
 
     /**
-     * Nei primi tre piani di una zona segue l'ordine mescolato.
-     * Nell'ultimo piano della zona, finché non ci sono i guardiani, sceglie a caso.
+     * Nei primi piani di una zona segue l'ordine mescolato,
+     * nell'ultimo crea il guardiano della zona.
      */
     @Override
     public Nemico creaNemico(int piano) {
         Zona zona = Zona.delPiano(piano);
-        int posizione = Zona.posizioneNellaZona(piano);
-        Elemento elemento;
-        if (posizione < PRINCIPI.size()) {
-            elemento = ordinePerZona.get(zona).get(posizione);
-        } else {
-            elemento = PRINCIPI.get(caso.nextInt(PRINCIPI.size()));
+        if (Zona.isPianoDelGuardiano(piano)) {
+            return creaGuardiano(zona);
         }
+        Elemento elemento = ordinePerZona.get(zona).get(Zona.posizioneNellaZona(piano));
         return creaNemico(zona, elemento);
+    }
+
+    private Nemico creaGuardiano(Zona zona) {
+        return switch (zona) {
+            case CANTINE -> new GolemDiPiombo(elementoGolem);
+            case LABORATORIO -> new MaestroCaduto(primoElementoMaestro, secondoElementoMaestro, caso);
+            case FORNACE -> new ChimeraDellAlambicco(elementoChimera, caso);
+        };
     }
 
     private Nemico creaNemico(Zona zona, Elemento elemento) {

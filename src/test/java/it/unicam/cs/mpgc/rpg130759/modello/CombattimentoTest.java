@@ -294,6 +294,17 @@ class CombattimentoTest {
     }
 
     @Test
+    void ilCambioDiElementoDelNemicoFinisceNelRegistro() {
+        ChimeraDellAlambicco chimera = new ChimeraDellAlambicco(Elemento.ZOLFO, new Random(42));
+        Combattimento scontro = new Combattimento(alchimista, chimera);
+
+        scontro.turnoAlchimista(mossa("Polvere Cristallizzante"));
+
+        assertEquals(Elemento.SALE, chimera.getElemento());
+        assertEquals("Chimera dell'Alambicco cambia elemento", scontro.getRegistro().get(1));
+    }
+
+    @Test
     void ilRegistroNonSiModificaDaFuori() {
         Combattimento scontro = new Combattimento(alchimista, vermeCieco(30, DANNO_MORSO));
 

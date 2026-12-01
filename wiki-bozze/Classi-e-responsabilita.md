@@ -26,6 +26,8 @@ La vita cambia solo con `subisciDanno` e `cura`, i reagenti solo con `consumaRea
 
 All'inizio avevo messo i reagenti solo nell'alchimista. Poi mi sono accorto che le azioni ricevono un `Combattente` qualsiasi: per far pagare una formula o per far recuperare reagenti con la Distillazione avrei dovuto chiedere "sei un alchimista?" con `instanceof`, e ogni nuovo tipo di combattente mi avrebbe costretto a cambiare quei controlli. Ho spostato i reagenti in `Combattente`. Ora anche un nemico può avere mosse che costano reagenti.
 
+All'inizio l'elemento era fisso (`final`). Con i guardiani ho aggiunto `cambiaElemento`, che è `protected`: lo possono usare solo le sottoclassi, come il Maestro Caduto e la Chimera dell'Alambicco, e non la grafica.
+
 Due metodi collegano il combattente alle azioni:
 
 - `subisciColpo(danno, elemento)` applica il moltiplicatore tra l'elemento del colpo e quello del combattente, poi toglie la vita. Tengo il calcolo qui e le azioni non lo ripetono.
@@ -137,15 +139,35 @@ Si può usare al massimo 2 volte per scontro. Senza limite, alternando Corazza d
 
 ### `Nemico` (classe astratta)
 
-Un combattente che il gioco controlla da solo. Tiene la lista delle sue mosse e dichiara il metodo astratto `scegliAzione()`: ogni tipo di nemico decide a modo suo cosa fare nel turno. Il nemico comune sceglie a caso, il Golem di Piombo alternerà attacco e pausa. Per un comportamento nuovo scrivo una sottoclasse e il combattimento continua a chiamare `scegliAzione()` senza modifiche.
+Un combattente che il gioco controlla da solo. Tiene la lista delle sue mosse e dichiara il metodo astratto `scegliAzione()`: ogni tipo di nemico decide a modo suo cosa fare nel turno. Il nemico comune sceglie a caso, il Golem di Piombo alterna attacco e riposo. Per un comportamento nuovo scrivo una sottoclasse e il combattimento continua a chiamare `scegliAzione()` senza modifiche.
 
-Il costruttore rifiuta un nemico senza almeno una mossa gratuita. Se i reagenti finiscono, il nemico ha sempre qualcosa da fare e la scelta della mossa non resta mai senza opzioni.
+Il costruttore rifiuta un nemico senza almeno una mossa gratuita. Se i reagenti finiscono, il nemico ha sempre qualcosa da fare e la scelta della mossa non resta mai senza opzioni. `scegliACaso(caso)` (`protected`) sceglie a caso una mossa tra quelle che il nemico può pagare in quel momento. La usano tutti i nemici che non hanno una strategia propria (nemici comuni, Maestro, Chimera), così questo codice è scritto una volta sola.
 
 ### `NemicoComune`
 
 A ogni turno sceglie a caso una mossa tra quelle che può pagare. I nove nemici comuni cambiano solo nei numeri e nelle mosse, quindi sono oggetti diversi di questa classe.
 
 Il generatore casuale (`Random`) lo passo dal costruttore invece di crearlo dentro la classe. Nei test uso un `Random` con un seme fisso: con lo stesso seme esce sempre la stessa sequenza, quindi posso controllare il risultato.
+
+### I guardiani: `GolemDiPiombo`, `MaestroCaduto`, `ChimeraDellAlambicco`
+
+Nell'ultimo piano di ogni zona c'è un guardiano. A differenza dei nemici comuni, ognuno si comporta in modo diverso, quindi ognuno ha la sua sottoclasse di `Nemico`. I loro numeri sono costanti dentro la classe, perché di ogni guardiano ce n'è uno solo. L'elemento invece lo ricevono dal costruttore: lo decide il generatore dei nemici all'inizio della partita (vedi `GeneratoreNemiciPerZona`).
+
+- **Golem di Piombo** (Cantine): tanta vita e un pugno forte, ma attacca un turno sì e uno no. `scegliAzione()` restituisce a turni alterni il Pugno di Piombo e il Riposo. Se è pietrificato, il turno saltato non conta: alla mossa dopo fa quella che toccava, perché `scegliAzione()` viene chiamato solo quando il nemico agisce. Le due mosse le passo a `super(...)` dentro la lista e subito dopo le salvo in due campi, `pugno` e `riposo`, così `scegliAzione()` non deve ricordarsi in che posizione stanno.
+- **Maestro Caduto** (Laboratorio): combatte in due fasi. Quando la sua vita scende a metà o meno passa alla seconda: cambia elemento e i suoi colpi fanno una volta e mezza il danno. Le mosse restano le stesse, ma sono `ColpoInnato`: colpiscono con l'elemento che il Maestro ha in quel momento. Per accorgermi del cambio riscrivo `subisciDanno`, perché ogni modo di perdere vita passa da lì: un colpo (`subisciColpo` chiama `subisciDanno`) ma anche il Veleno. Per il danno più forte riscrivo `potenziaDanno`, lo stesso metodo che usa il Catalizzatore. Se un colpo lo sconfigge, non cambia elemento.
+- **Chimera dell'Alambicco** (Fornace): dopo ogni colpo di un principio prende l'elemento di quel colpo. Riscrivo `subisciColpo`: prima il colpo fa il suo danno con l'elemento che la Chimera ha in quel momento, poi lei cambia. I colpi neutri, come l'attacco base, non la cambiano. Anche i suoi colpi sono `ColpoInnato`. Così lanciarle due volte la stessa fiala dà danno normale. Chi gira le fiale nel verso giusto (Sale, poi Mercurio, poi Zolfo, poi di nuovo Sale) fa sempre il doppio: la Chimera costringe a variare.
+
+Tutti e tre i comportamenti stanno dentro le sottoclassi. `Combattimento` e `Partita` non sanno di avere davanti un guardiano: chiamano gli stessi metodi di sempre.
+
+I numeri li ho controllati con una prova automatica su 1000 partite, poi cancellata. Il giocatore simulato usava sempre la fiala con il vantaggio appena conosceva l'elemento, si curava sotto il 35% della vita e non usava le formule imparate. Con il Maestro a 90 di vita e la Chimera a 110 vinceva solo il 14,5% delle partite: dopo il Maestro si arrivava nella Fornace con metà vita e si cadeva subito. Con il Maestro a 80 e la Chimera a 95 vince il 62%. Il Golem non ha battuto nessuno, il Maestro consuma vita ma non batte nessuno, la Chimera batte il 22% di chi ci arriva. Un giocatore vero, che usa anche le formule imparate, dovrebbe fare meglio. Restano numeri provvisori, da rivedere nel bilanciamento finale.
+
+### `Attesa`
+
+Un'azione che non fa niente e non costa niente: è il Riposo del Golem. Ho preferito una piccola classe a un caso speciale nel combattimento ("se il nemico è il Golem, salta il turno"). Così il combattimento tratta il riposo come qualsiasi altra mossa, e un altro nemico potrà usare `Attesa` con un nome diverso.
+
+### `ColpoInnato`
+
+Un colpo che non ha un elemento suo: usa quello che ha chi lo lancia, nel momento in cui lo lancia (`chi.getElemento()`). Lo usano il Maestro e la Chimera, che cambiano elemento durante lo scontro. Con un `Colpo` normale i loro attacchi sarebbero rimasti dell'elemento iniziale anche dopo il cambio. Nel gioco di oggi non cambierebbe niente, perché l'alchimista è Neutro e subisce danno normale da tutti, ma il modello sarebbe stato incoerente. Servirà anche all'Ouroboros, che cambia forma a ogni turno. È una classe a parte e non una sottoclasse di `Colpo`, perché in `Colpo` l'elemento è fisso e obbligatorio.
 
 ### `Combattimento`
 
@@ -171,13 +193,17 @@ All'inizio dello scontro chi gioca non sa di che elemento è il nemico. Lo scopr
 
 Il combattimento scrive nel registro una frase per ogni mossa, per esempio "Verme Cieco usa Morso: 5 danni a Alchimista". Calcolo il danno come differenza tra la vita del bersaglio prima e dopo la mossa, così funziona con qualsiasi azione senza cambiare l'interfaccia `Azione`. La grafica legge il registro con `getRegistro()`, che restituisce una lista non modificabile. Le frasi sono semplici stringhe e non dipendono da JavaFX. Allo stesso modo controllo la vita di chi fa la mossa: se è cambiata, aggiungo una frase come "Alchimista recupera 4 punti vita" (Sanguisuga, Distillazione) o "Alchimista perde 5 punti vita" (rinculo dell'Esplosione).
 
+Allo stesso modo il combattimento si accorge se un combattente ha cambiato elemento: confronta l'elemento prima e dopo ogni mossa e dopo gli effetti di fine turno. In quel caso scrive "Chimera dell'Alambicco cambia elemento". La frase non dice quale elemento: il giocatore lo vede dal colore solo se l'elemento del nemico è già stato rivelato. Funziona con qualsiasi nemico che cambia elemento, senza controllare di che classe è.
+
 Il combattimento conta anche le statistiche dello scontro, che la grafica mostra alla fine: turni giocati, danni inflitti, danni subiti e reagenti spesi. I danni sono la vita persa davvero: se una fiala da 20 colpisce un nemico che ha solo 10 punti vita, contano 10. Tra i danni subiti conto anche il rinculo dell'Esplosione, perché è vita che l'alchimista perde. Le conto nel modello perché è lì che succedono i colpi, e così posso controllarle con un test.
 
 ### `Zona` (enum)
 
 Le tre zone del laboratorio: Cantine, Laboratorio e Fornace. Ogni zona ha 4 piani. `delPiano(piano)` dice a quale zona appartiene un piano e `posizioneNellaZona(piano)` dice se è il primo, il secondo, il terzo o il quarto piano della zona. Faccio questo conto in un posto solo, così le altre classi non ripetono la divisione.
 
-Ogni zona sa anche quanti punti esperienza dà uno scontro vinto: 40 nelle Cantine, 60 nel Laboratorio, 80 nella Fornace. Il valore è scritto accanto al nome della zona (`CANTINE(40)`), così aggiungendo una zona non dimentico di darle l'esperienza. Con questi numeri, vincendo tutti gli scontri, l'alchimista sale di livello dopo i piani 3, 6 e 9: impara una formula per zona e, partendo da tre, la terza volta deve dimenticarne una. All'inizio avevo messo 30/45/60 con una soglia di 100 per il livello attuale, ma con una prova automatica su 400 partite ho visto che nessuno superava il livello 3: il limite di 5 formule non entrava mai in gioco. I numeri restano provvisori.
+Ogni zona sa anche quanti punti esperienza dà uno scontro vinto: 40 nelle Cantine, 60 nel Laboratorio, 80 nella Fornace. Il valore è scritto accanto al nome della zona (`CANTINE(40)`), così aggiungendo una zona non dimentico di darle l'esperienza. All'inizio avevo messo 30/45/60 con una soglia di 100 per il livello attuale, ma con una prova automatica su 400 partite ho visto che nessuno superava il livello 3: il limite di 5 formule non entrava mai in gioco.
+
+L'ultimo piano di ogni zona è quello del guardiano: `isPianoDelGuardiano(piano)` lo riconosce, così il generatore e la partita non ripetono il conto. Il guardiano vale il doppio dell'esperienza, e `esperienzaDelPiano(piano)` fa questo calcolo. Con questi numeri, vincendo tutti gli scontri, l'alchimista sale di livello dopo i piani 3, 5, 8 e 11. Partendo da tre formule, la terza volta che sale ne ha già cinque e deve dimenticarne una. I numeri restano provvisori.
 
 ### `Ricettario`
 
@@ -195,11 +221,15 @@ Calcolo l'ultimo piano moltiplicando il numero delle zone per i piani di ogni zo
 
 ### `GeneratoreNemiciPerZona`
 
-Contiene i numeri e le mosse dei nove nemici comuni. Ogni nemico ha una mossa gratuita e una più forte che costa 6 reagenti. Nelle zone più profonde i nemici hanno più vita e colpiscono più forte. I valori sono provvisori e li sistemerò nel bilanciamento.
+Contiene i numeri e le mosse dei nove nemici comuni e crea il guardiano nell'ultimo piano di ogni zona. Ogni nemico ha una mossa gratuita e una più forte che costa 6 reagenti. Nelle zone più profonde i nemici hanno più vita e colpiscono più forte. I valori sono provvisori e li sistemerò nel bilanciamento.
 
-Nei primi tre piani di ogni zona incontro tutti e tre i nemici della zona, uno per principio, ma in un ordine diverso a ogni partita. Ho scelto così per avere partite più varie: in ogni zona devo usare tutti e tre gli elementi. Per farlo, all'inizio della partita il generatore mescola la lista dei tre principi di ogni zona con `Collections.shuffle` e la salva in una `EnumMap`, una mappa che ha come chiavi i valori di un enum. Per ora anche il quarto piano di ogni zona ha un nemico comune, scelto a caso. Lì arriveranno i guardiani.
+Nei primi tre piani di ogni zona incontro tutti e tre i nemici della zona, uno per principio, ma in un ordine diverso a ogni partita. Ho scelto così per avere partite più varie: in ogni zona devo usare tutti e tre gli elementi. Per farlo, all'inizio della partita il generatore mescola la lista dei tre principi di ogni zona con `Collections.shuffle` e la salva in una `EnumMap`, una mappa che ha come chiavi i valori di un enum.
+
+Subito dopo sceglie a caso gli elementi dei guardiani: uno per il Golem, due diversi per le due fasi del Maestro, uno per la Chimera. Così cambiano da una partita all'altra e chi rigioca non sa già tutto.
 
 Il generatore riceve il seme dal costruttore e crea da lì il suo `Random`. Il seme risolve due problemi. Nei test posso usare un seme fisso e il risultato si ripete uguale. Quando carico una partita, ricreo il generatore con il seme salvato: le zone vengono mescolate nello stesso ordine di prima e non ritrovo un nemico che avevo già sconfitto.
+
+Prima dei guardiani c'era un errore. Il nemico del quarto piano veniva pescato solo quando ci si arrivava, con lo stesso `Random` che i nemici usano per scegliere le mosse. Dopo un caricamento i numeri estratti erano diversi, quindi poteva uscire un altro nemico. Adesso tutto quello che deve restare uguale dopo un caricamento (l'ordine dei nemici e gli elementi dei guardiani) si decide nel costruttore, prima che qualcuno usi il `Random` per altro. Le mosse dei nemici invece possono cambiare, perché uno scontro non si salva mai a metà.
 
 ### `StatoPartita` (enum)
 
@@ -211,7 +241,7 @@ Tiene insieme la partita intera: l'alchimista, il piano attuale e lo scontro in 
 
 `passaAlPianoSuccessivo()` porta l'alchimista al piano dopo. Prima controlla che lo scontro sia vinto e che la partita non sia finita, poi toglie all'alchimista gli effetti rimasti dallo scontro (una Corazza non deve passare al piano dopo), gli restituisce il 30% della vita massima e metà dei reagenti massimi, e chiede al generatore il nemico del nuovo piano. Senza questo recupero il gioco diventerebbe frustrante dopo pochi piani. All'inizio restituivo tutti i reagenti, ma così non c'era mai motivo di risparmiarli: ora chi spreca in uno scontro lo paga anche in quello dopo.
 
-Prima del recupero l'alchimista riceve l'esperienza della zona. Se sale di livello, la partita chiede al ricettario 2 formule e le tiene in `getProposte()`. Il giocatore poi sceglie con uno di tre metodi: `imparaFormula(nuova)` se ha spazio, `imparaFormulaAlPostoDi(nuova, dimenticata)` se è pieno, oppure `rinunciaAllaFormula()`. Si possono imparare solo le formule proposte. Il recupero tiene conto dei massimi nuovi, perché il livello sale prima.
+Prima del recupero l'alchimista riceve l'esperienza del piano (`Zona.esperienzaDelPiano`, doppia per il guardiano). Se sale di livello, la partita chiede al ricettario 2 formule e le tiene in `getProposte()`. Il giocatore poi sceglie con uno di tre metodi: `imparaFormula(nuova)` se ha spazio, `imparaFormulaAlPostoDi(nuova, dimenticata)` se è pieno, oppure `rinunciaAllaFormula()`. Si possono imparare solo le formule proposte. Il recupero tiene conto dei massimi nuovi, perché il livello sale prima.
 
 `getStato()` restituisce PERSA se l'alchimista è sconfitto e VINTA se ha battuto il nemico dell'ultimo piano. Per ora l'ultimo piano è il 12. Quando aggiungerò la Camera del Sigillo, la vittoria arriverà al piano 13.
 
@@ -275,7 +305,7 @@ Raccoglie in un posto solo come la grafica mostra le cose del modello: i colori 
 
 ### `SchermataCombattimento`
 
-Mostra uno scontro: il nemico in alto, l'alchimista in basso, il registro dei messaggi a destra e un pulsante per ogni mossa. Nel testo del pulsante c'è il costo della mossa in reagenti, tra parentesi (per esempio "Fiala Ardente (4)"), e le mosse che non si possono pagare restano disattivate (lo controllo con `haReagenti`). Per le mosse con un limite il pulsante mostra anche gli usi rimasti, per esempio "Distillazione [1 su 2]", e si spegne quando sono finiti (lo chiede a `puoUsare` del combattimento). I pulsanti stanno in un `FlowPane`, un contenitore che li manda a capo da solo quando non ci stanno in una riga. Accanto a vita e reagenti compaiono gli effetti attivi con i turni che restano, per esempio "Veleno (2)". Sotto il nome dell'alchimista ci sono livello ed esperienza. Tenendo il mouse su un pulsante compare la descrizione della mossa (un `Tooltip`).
+Mostra uno scontro: in cima il piano e la zona (con "Guardiano" nei piani dei guardiani; il testo lo prepara il `Navigatore`, che conosce la partita), il nemico in alto, l'alchimista in basso, il registro dei messaggi a destra e un pulsante per ogni mossa. Nel testo del pulsante c'è il costo della mossa in reagenti, tra parentesi (per esempio "Fiala Ardente (4)"), e le mosse che non si possono pagare restano disattivate (lo controllo con `haReagenti`). Per le mosse con un limite il pulsante mostra anche gli usi rimasti, per esempio "Distillazione [1 su 2]", e si spegne quando sono finiti (lo chiede a `puoUsare` del combattimento). I pulsanti stanno in un `FlowPane`, un contenitore che li manda a capo da solo quando non ci stanno in una riga. Accanto a vita e reagenti compaiono gli effetti attivi con i turni che restano, per esempio "Veleno (2)". Sotto il nome dell'alchimista ci sono livello ed esperienza. Tenendo il mouse su un pulsante compare la descrizione della mossa (un `Tooltip`).
 
 Quando si preme un pulsante, la schermata passa la mossa a `turnoAlchimista` e poi rilegge tutto dal modello: vita, reagenti, registro e se l'elemento del nemico è stato scoperto. Finché non è scoperto il riquadro del nemico ha solo un bordo tratteggiato; dopo prende il colore del suo elemento (Zolfo giallo, Mercurio grigio, Sale azzurrino), e una piccola legenda spiega i colori.
 
@@ -301,9 +331,11 @@ La schermata non contiene regole del gioco. Per fare una versione web o mobile b
 
 `CombattimentoTest` controlla un turno completo con i messaggi del registro, le statistiche dello scontro, il vantaggio di elemento durante lo scontro, la vittoria (il nemico sconfitto non contrattacca), la sconfitta, che a fine turno solo il nemico recuperi reagenti, il limite di 2 Distillazioni per scontro (e che riparta da zero nello scontro dopo), quando si scopre l'elemento del nemico (dopo la sua prima mossa, mai se muore prima di muovere) e i casi vietati: giocare dopo la fine, usare una mossa sconosciuta o una mossa che non si può pagare. Controlla anche gli effetti dentro lo scontro: il nemico pietrificato salta il turno, il Veleno conta tra i danni inflitti e può vincere lo scontro, se l'alchimista cade il Veleno non agisce più, la Corazza protegge già dalla risposta del nemico e il Catalizzatore raddoppia il colpo del turno dopo. Il nemico di prova ha una sola mossa, così so sempre cosa farà. Le formule che non sono tra le tre iniziali, l'alchimista del test le impara prima dal ricettario.
 
-`ZonaTest` controlla a quale zona appartengono i piani, la posizione dentro la zona e che i piani fuori dalle zone vengano rifiutati.
+`ZonaTest` controlla a quale zona appartengono i piani, la posizione dentro la zona, quali sono i piani dei guardiani con la loro esperienza doppia e che i piani fuori dalle zone vengano rifiutati.
 
-`GeneratoreNemiciPerZonaTest` prova 20 semi diversi e controlla ogni volta che nei primi tre piani di ogni zona escano tutti e tre i principi. Controlla anche che ogni volta nasca un nemico nuovo con la vita piena, che i nemici della Fornace abbiano più vita di quelli delle Cantine e che due generatori con lo stesso seme propongano gli stessi nemici in tutti i piani.
+`GeneratoreNemiciPerZonaTest` prova 20 semi diversi e controlla ogni volta che nei primi tre piani di ogni zona escano tutti e tre i principi. Controlla anche che ogni volta nasca un nemico nuovo con la vita piena, che i nemici comuni della Fornace abbiano più vita di quelli delle Cantine, che due generatori con lo stesso seme propongano gli stessi nemici in tutti i piani e che nei piani 4, 8 e 12 ci siano i tre guardiani. Un test ricrea l'errore dei guardiani: fa scegliere a un nemico dieci mosse, così il `Random` va avanti, e controlla che i guardiani abbiano comunque lo stesso elemento di un generatore nuovo con lo stesso seme.
+
+`GuardianiTest` controlla che il Golem alterni pugno e riposo e che il riposo non faccia niente. Per il Maestro controlla che a 41 punti vita su 80 sia ancora nella prima fase e a 40 passi alla seconda (nuovo elemento, 10 di danno diventano 15), che anche il Veleno lo faccia cambiare, che se cade non cambi elemento e che non si possa creare con due elementi uguali. Per la Chimera controlla che il colpo usi il suo elemento vecchio (10 di Sale contro Zolfo fa 20) e che poi lei prenda quello del colpo, che i colpi neutri non la cambino e che girando le fiale nel verso giusto faccia sempre il doppio. Controlla anche che un `ColpoInnato` cambi elemento insieme a chi lo usa.
 
 `PartitaTest` usa `GeneratoreDiProva`, una piccola classe che crea sempre lo stesso nemico: in un test cade al primo colpo, in un altro è imbattibile. Prima i generatori di prova erano lambda; da quando l'interfaccia ha anche `getSeme()` una lambda non basta più. Il test controlla l'inizio della partita, la ripresa da un piano qualsiasi (e il rifiuto dei piani che non esistono), che non si possa scendere senza aver vinto, il recupero di vita e reagenti (anche che la vita non superi il massimo), che scendendo di piano si perdano gli effetti, la vittoria all'ultimo piano e la sconfitta. Controlla anche l'esperienza e le proposte: senza salire di livello non ci sono proposte, salendo ne arrivano 2, si può imparare una formula proposta (e solo quella), da pieni bisogna dimenticarne una e si può rinunciare.
 

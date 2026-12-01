@@ -4,6 +4,7 @@ package it.unicam.cs.mpgc.rpg130759.modello;
  * Le zone del laboratorio, dalla più alta alla più profonda.
  * Ogni zona occupa lo stesso numero di piani, uno dopo l'altro.
  * Più la zona è profonda, più esperienza dà ogni scontro vinto.
+ * L'ultimo piano di ogni zona è custodito da un guardiano, che vale il doppio.
  */
 public enum Zona {
     CANTINE(40), LABORATORIO(60), FORNACE(80);
@@ -13,6 +14,8 @@ public enum Zona {
 
     /** L'ultimo piano dell'ultima zona: aggiungendo una zona cresce da solo. */
     public static final int ULTIMO_PIANO = values().length * PIANI_PER_ZONA;
+
+    private static final int MOLTIPLICATORE_ESPERIENZA_GUARDIANO = 2;
 
     private final int esperienzaPerScontro;
 
@@ -25,6 +28,28 @@ public enum Zona {
      */
     public int getEsperienzaPerScontro() {
         return esperienzaPerScontro;
+    }
+
+    /**
+     * Dice se in un piano si affronta il guardiano della zona: succede nell'ultimo piano di ogni zona.
+     *
+     * @param piano il numero del piano, da 1 a {@link #ULTIMO_PIANO}
+     * @return true se nel piano c'è il guardiano
+     */
+    public static boolean isPianoDelGuardiano(int piano) {
+        return posizioneNellaZona(piano) == PIANI_PER_ZONA - 1;
+    }
+
+    /**
+     * Calcola l'esperienza che dà lo scontro di un piano: quella della zona,
+     * doppia se nel piano c'è il guardiano.
+     *
+     * @param piano il numero del piano, da 1 a {@link #ULTIMO_PIANO}
+     * @return i punti esperienza dello scontro vinto
+     */
+    public static int esperienzaDelPiano(int piano) {
+        int esperienza = delPiano(piano).getEsperienzaPerScontro();
+        return isPianoDelGuardiano(piano) ? esperienza * MOLTIPLICATORE_ESPERIENZA_GUARDIANO : esperienza;
     }
 
     /**

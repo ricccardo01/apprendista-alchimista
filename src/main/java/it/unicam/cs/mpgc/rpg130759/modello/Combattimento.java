@@ -186,11 +186,13 @@ public class Combattimento {
      */
     private int effettiDiFineTurno(Combattente combattente) {
         int vitaPrima = combattente.getVita();
+        Elemento elementoPrima = combattente.getElemento();
         combattente.applicaEffettiDiFineTurno();
         int danno = vitaPrima - combattente.getVita();
         if (danno > 0) {
             registro.add(combattente.getNome() + " perde " + danno + " punti vita a fine turno");
         }
+        segnalaCambioDiElemento(combattente, elementoPrima);
         if (combattente.isSconfitto()) {
             registro.add(combattente.getNome() + " è sconfitto");
         }
@@ -206,6 +208,8 @@ public class Combattimento {
     private int esegui(Combattente chi, Azione azione, Combattente bersaglio) {
         int vitaPrima = bersaglio.getVita();
         int vitaChiPrima = chi.getVita();
+        Elemento elementoChiPrima = chi.getElemento();
+        Elemento elementoBersaglioPrima = bersaglio.getElemento();
         chi.usa(azione, bersaglio);
         int danno = vitaPrima - bersaglio.getVita();
         int variazioneChi = chi.getVita() - vitaChiPrima;
@@ -220,9 +224,21 @@ public class Combattimento {
         } else if (variazioneChi < 0) {
             registro.add(chi.getNome() + " perde " + (-variazioneChi) + " punti vita");
         }
+        segnalaCambioDiElemento(chi, elementoChiPrima);
+        segnalaCambioDiElemento(bersaglio, elementoBersaglioPrima);
         if (bersaglio.isSconfitto()) {
             registro.add(bersaglio.getNome() + " è sconfitto");
         }
         return danno;
+    }
+
+    /**
+     * Scrive nel registro se un combattente ha cambiato elemento. Non dice quale:
+     * il giocatore lo vede solo se l'elemento del nemico è già stato rivelato.
+     */
+    private void segnalaCambioDiElemento(Combattente combattente, Elemento elementoPrima) {
+        if (combattente.getElemento() != elementoPrima) {
+            registro.add(combattente.getNome() + " cambia elemento");
+        }
     }
 }

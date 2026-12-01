@@ -1,6 +1,5 @@
 package it.unicam.cs.mpgc.rpg130759.modello;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
@@ -29,12 +28,6 @@ public class NemicoComune extends Nemico {
 
     @Override
     public Azione scegliAzione() {
-        List<Azione> possibili = new ArrayList<>();
-        for (Azione azione : getAzioni()) {
-            if (haReagenti(azione.getCosto())) {
-                possibili.add(azione);
-            }
-        }
-        return possibili.get(caso.nextInt(possibili.size()));
+        return scegliACaso(caso);
     }
 }

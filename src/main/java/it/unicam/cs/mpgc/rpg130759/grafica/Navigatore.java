@@ -5,6 +5,7 @@ import it.unicam.cs.mpgc.rpg130759.modello.GeneratoreNemiciPerZona;
 import it.unicam.cs.mpgc.rpg130759.modello.Partita;
 import it.unicam.cs.mpgc.rpg130759.modello.Ricettario;
 import it.unicam.cs.mpgc.rpg130759.modello.StatoPartita;
+import it.unicam.cs.mpgc.rpg130759.modello.Zona;
 import it.unicam.cs.mpgc.rpg130759.persistenza.GestoreSalvataggi;
 import javafx.application.Platform;
 import javafx.scene.Scene;
@@ -59,8 +60,19 @@ public class Navigatore {
     }
 
     private void mostraCombattimento() {
-        scena.setRoot(new SchermataCombattimento(partita.getCombattimento(),
+        scena.setRoot(new SchermataCombattimento(partita.getCombattimento(), titoloDelPiano(),
                 this::allaFineDelloScontro, this::dopoLoScontro).getRadice());
+    }
+
+    /**
+     * Il piano e la zona dello scontro, con un avviso se si affronta il guardiano.
+     */
+    private String titoloDelPiano() {
+        String titolo = "Piano " + partita.getPiano() + " - " + Aspetto.nomeDi(partita.getZona());
+        if (Zona.isPianoDelGuardiano(partita.getPiano())) {
+            titolo += " - Guardiano";
+        }
+        return titolo;
     }
 
     /**
