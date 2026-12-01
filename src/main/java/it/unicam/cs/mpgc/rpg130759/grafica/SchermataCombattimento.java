@@ -7,6 +7,7 @@ import it.unicam.cs.mpgc.rpg130759.modello.Combattimento;
 import it.unicam.cs.mpgc.rpg130759.modello.Effetto;
 import it.unicam.cs.mpgc.rpg130759.modello.Elemento;
 import it.unicam.cs.mpgc.rpg130759.modello.Nemico;
+import it.unicam.cs.mpgc.rpg130759.modello.Reliquia;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -21,6 +22,7 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -102,6 +104,9 @@ public class SchermataCombattimento {
         Label livello = new Label(Aspetto.testoLivello(alchimista));
         vitaAlchimista.setPrefWidth(LARGHEZZA_BARRA);
         VBox riquadroAlchimista = new VBox(SPAZIO / 2, nomeAlchimista, livello, vitaAlchimista, datiAlchimista);
+        if (!alchimista.getReliquie().isEmpty()) {
+            riquadroAlchimista.getChildren().add(creaReliquie(alchimista));
+        }
         riquadroAlchimista.setAlignment(Pos.CENTER);
 
         VBox centro = new VBox(SPAZIO * 2, riquadroNemico, creaLegenda(), riquadroAlchimista);
@@ -124,6 +129,21 @@ public class SchermataCombattimento {
             legenda.getChildren().add(voce);
         }
         return legenda;
+    }
+
+    /**
+     * Elenca le reliquie dell'alchimista; passando il mouse sopra si legge cosa fanno.
+     */
+    private static Label creaReliquie(Alchimista alchimista) {
+        List<String> nomi = new ArrayList<>();
+        List<String> descrizioni = new ArrayList<>();
+        for (Reliquia reliquia : alchimista.getReliquie()) {
+            nomi.add(reliquia.getNome());
+            descrizioni.add(reliquia.getNome() + ": " + reliquia.getDescrizione());
+        }
+        Label reliquie = new Label("Reliquie: " + String.join(", ", nomi));
+        reliquie.setTooltip(new Tooltip(String.join("\n", descrizioni)));
+        return reliquie;
     }
 
     private ListView<String> creaRegistro() {

@@ -2,6 +2,7 @@ package it.unicam.cs.mpgc.rpg130759.modello;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 
 /**
@@ -9,6 +10,7 @@ import java.util.Random;
  * Combatte in due fasi: quando la sua vita scende a metà o meno passa alla seconda,
  * cambia elemento e i suoi colpi diventano più forti. Le mosse restano le stesse,
  * ma colpiscono sempre con l'elemento del momento; le sceglie a caso, tra quelle che può pagare.
+ * Quando viene sconfitto lascia il Monocolo del Maestro.
  * I numeri sono provvisori e si sistemano nel bilanciamento.
  */
 public class MaestroCaduto extends Nemico {
@@ -41,6 +43,11 @@ public class MaestroCaduto extends Nemico {
     @Override
     public Azione scegliAzione() {
         return scegliACaso(caso);
+    }
+
+    @Override
+    public Optional<Reliquia> getReliquia() {
+        return Optional.of(Reliquia.MONOCOLO_DEL_MAESTRO);
     }
 
     /**

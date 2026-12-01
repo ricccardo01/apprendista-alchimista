@@ -93,7 +93,8 @@ public class Partita {
 
     /**
      * Scende al piano successivo: l'alchimista guadagna l'esperienza dello scontro vinto
-     * e perde gli effetti dello scontro, recupera il 30% della vita massima e metà
+     * e la reliquia del nemico, se ne lasciava una, perde gli effetti dello scontro,
+     * ritrova il Cuore di Piombo pronto, recupera il 30% della vita massima e metà
      * dei reagenti massimi, poi inizia lo scontro con il nuovo nemico.
      * Se l'alchimista è salito di livello prepara le formule da proporgli;
      * le proposte non scelte prima di scendere ancora vanno perse.
@@ -109,7 +110,9 @@ public class Partita {
         }
         boolean salito = alchimista.aggiungiEsperienza(Zona.esperienzaDelPiano(piano));
         proposte = salito ? ricettario.proponi(alchimista) : List.of();
+        combattimento.getNemico().getReliquia().ifPresent(alchimista::ottieniReliquia);
         alchimista.rimuoviEffetti();
+        alchimista.ricaricaCuoreDiPiombo();
         alchimista.cura((int) Math.round(alchimista.getVitaMassima() * RECUPERO_VITA_TRA_PIANI));
         alchimista.recuperaReagenti(
                 (int) Math.round(alchimista.getReagentiMassimi() * RECUPERO_REAGENTI_TRA_PIANI));

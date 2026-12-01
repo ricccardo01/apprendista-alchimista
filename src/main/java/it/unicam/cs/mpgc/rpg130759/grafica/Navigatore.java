@@ -3,6 +3,7 @@ package it.unicam.cs.mpgc.rpg130759.grafica;
 import it.unicam.cs.mpgc.rpg130759.modello.Alchimista;
 import it.unicam.cs.mpgc.rpg130759.modello.GeneratoreNemiciPerZona;
 import it.unicam.cs.mpgc.rpg130759.modello.Partita;
+import it.unicam.cs.mpgc.rpg130759.modello.Reliquia;
 import it.unicam.cs.mpgc.rpg130759.modello.Ricettario;
 import it.unicam.cs.mpgc.rpg130759.modello.StatoPartita;
 import it.unicam.cs.mpgc.rpg130759.modello.Zona;
@@ -12,8 +13,11 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * Decide quale schermata mostrare nella finestra. Le schermate non si conoscono
@@ -90,6 +94,8 @@ public class Navigatore {
      * l'alchimista al piano successivo e mostra quanto ha recuperato.
      * Il recupero è contato senza la vita e i reagenti dati dal livello nuovo,
      * che crescono insieme ai massimi e la schermata annuncia a parte.
+     * Le reliquie nuove si trovano confrontando quelle dell'alchimista prima e dopo:
+     * chi le assegna è la partita, il navigatore non ripete la sua regola.
      */
     private void dopoLoScontro() {
         if (partita.getStato() != StatoPartita.IN_CORSO) {
@@ -102,14 +108,17 @@ public class Navigatore {
         int vitaMassimaPrima = alchimista.getVitaMassima();
         int reagentiPrima = alchimista.getReagenti();
         int reagentiMassimiPrima = alchimista.getReagentiMassimi();
+        Set<Reliquia> reliquiePrima = Set.copyOf(alchimista.getReliquie());
         partita.passaAlPianoSuccessivo();
+        List<Reliquia> reliquieNuove = new ArrayList<>(alchimista.getReliquie());
+        reliquieNuove.removeAll(reliquiePrima);
         int vitaDalLivello = alchimista.getVitaMassima() - vitaMassimaPrima;
         int reagentiDalLivello = alchimista.getReagentiMassimi() - reagentiMassimiPrima;
         int vitaRecuperata = alchimista.getVita() - vitaPrima - vitaDalLivello;
         int reagentiRecuperati = alchimista.getReagenti() - reagentiPrima - reagentiDalLivello;
         boolean salitoDiLivello = alchimista.getLivello() > livelloPrima;
         Runnable avanti = partita.getProposte().isEmpty() ? this::iniziaScontro : this::mostraNuovaFormula;
-        scena.setRoot(new SchermataTraPiani(partita, salitoDiLivello, vitaRecuperata,
+        scena.setRoot(new SchermataTraPiani(partita, salitoDiLivello, reliquieNuove, vitaRecuperata,
                 reagentiRecuperati, avanti).getRadice());
     }
 

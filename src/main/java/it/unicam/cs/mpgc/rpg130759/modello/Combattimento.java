@@ -52,12 +52,12 @@ public class Combattimento {
 
     /**
      * All'inizio il giocatore non sa di che elemento è il nemico:
-     * lo scopre vedendo la sua prima mossa.
+     * lo scopre vedendo la sua prima mossa. Con il Monocolo del Maestro lo vede subito.
      *
-     * @return true se il nemico ha già fatto almeno una mossa
+     * @return true se il nemico ha già fatto almeno una mossa o l'alchimista ha il Monocolo
      */
     public boolean isElementoNemicoRivelato() {
-        return elementoNemicoRivelato;
+        return elementoNemicoRivelato || alchimista.haReliquia(Reliquia.MONOCOLO_DEL_MAESTRO);
     }
 
     /**
@@ -130,8 +130,9 @@ public class Combattimento {
      * Se nessuno è caduto agiscono gli effetti di fine turno e, se lo scontro
      * continua ancora, il nemico recupera qualche reagente. L'alchimista no:
      * per recuperarli deve distillare.
-     * Se il nemico sconfigge l'alchimista, un veleno sul nemico
-     * non fa più in tempo ad agire: non possono cadere tutti e due.
+     * Appena uno dei due cade lo scontro si ferma: se il nemico sconfigge l'alchimista,
+     * un veleno sul nemico non fa più in tempo ad agire, e lo stesso vale se l'alchimista
+     * cade per un effetto di fine turno. Così non possono cadere tutti e due.
      *
      * @param azione la mossa scelta dal giocatore, tra quelle dell'alchimista
      * @throws IllegalStateException se lo scontro è già finito o la mossa non si può usare
@@ -159,6 +160,8 @@ public class Combattimento {
         }
         if (!isFinito()) {
             dannoSubito += effettiDiFineTurno(alchimista);
+        }
+        if (!isFinito()) {
             dannoInflitto += effettiDiFineTurno(nemico);
         }
         if (!isFinito()) {
@@ -201,7 +204,8 @@ public class Combattimento {
 
     /**
      * Fa usare un'azione e la scrive nel registro, insieme alla vita
-     * che chi la usa ha recuperato o perso (per esempio con un rinculo).
+     * che chi la usa ha recuperato o perso (per esempio con un rinculo)
+     * e all'eventuale intervento del Cuore di Piombo.
      *
      * @return i punti vita persi dal bersaglio
      */
@@ -210,6 +214,7 @@ public class Combattimento {
         int vitaChiPrima = chi.getVita();
         Elemento elementoChiPrima = chi.getElemento();
         Elemento elementoBersaglioPrima = bersaglio.getElemento();
+        boolean cuorePrima = alchimista.isCuoreDiPiomboPronto();
         chi.usa(azione, bersaglio);
         int danno = vitaPrima - bersaglio.getVita();
         int variazioneChi = chi.getVita() - vitaChiPrima;
@@ -219,6 +224,9 @@ public class Combattimento {
             messaggio += ": " + danno + " danni a " + bersaglio.getNome();
         }
         registro.add(messaggio);
+        if (cuorePrima && !alchimista.isCuoreDiPiomboPronto()) {
+            registro.add("Il Cuore di Piombo tiene in piedi " + alchimista.getNome());
+        }
         if (variazioneChi > 0) {
             registro.add(chi.getNome() + " recupera " + variazioneChi + " punti vita");
         } else if (variazioneChi < 0) {

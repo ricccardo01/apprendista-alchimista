@@ -275,6 +275,21 @@ class CombattimentoTest {
     }
 
     @Test
+    void seLAlchimistaCadeAFineTurnoGliEffettiDelNemicoNonAgiscono() {
+        Alchimista avvelenato = new Alchimista("Alchimista", 1, 0, 5, 20, List.of());
+        avvelenato.aggiungiEffetto(new Veleno());
+        NemicoComune verme = vermeCieco(100, 1);
+        verme.aggiungiEffetto(new Veleno());
+        Combattimento scontro = new Combattimento(avvelenato, verme);
+
+        scontro.turnoAlchimista(avvelenato.getAzioni().get(0));
+
+        assertTrue(avvelenato.isSconfitto());
+        assertEquals(94, verme.getVita());
+        assertFalse(scontro.isVinto());
+    }
+
+    @Test
     void laCorazzaProteggeGiaDallaRispostaDelNemico() {
         Combattimento scontro = new Combattimento(alchimista, vermeCieco(100, 10));
 

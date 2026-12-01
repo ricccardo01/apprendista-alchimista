@@ -73,6 +73,7 @@ public enum Zona {
      * @return 0 per il primo piano della zona, fino a {@code PIANI_PER_ZONA - 1} per l'ultimo
      */
     public static int posizioneNellaZona(int piano) {
+        // Serve solo a rifiutare i piani che non esistono: la zona trovata non ci interessa.
         delPiano(piano);
         return (piano - 1) % PIANI_PER_ZONA;
     }

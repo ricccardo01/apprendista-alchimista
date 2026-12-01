@@ -2,15 +2,21 @@ package it.unicam.cs.mpgc.rpg130759.modello;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Il personaggio del giocatore. Oltre a ciò che ha ogni combattente
  * impugna uno strumento, con cui fa l'attacco base, guadagna esperienza,
- * sale di livello e conosce un numero limitato di formule.
+ * sale di livello, conosce un numero limitato di formule e raccoglie
+ * le reliquie dei guardiani.
+ * La classe è {@code final}: il costruttore usa metodi come {@link #subisciDanno(int)}
+ * e {@link #impara(Azione)}, e una sottoclasse che li riscrivesse li vedrebbe
+ * eseguire su un oggetto non ancora finito di costruire.
  */
-public class Alchimista extends Combattente {
+public final class Alchimista extends Combattente {
     /** Il nome più lungo che il giocatore può scegliere. */
     public static final int LUNGHEZZA_MASSIMA_NOME = 10;
 
@@ -30,8 +36,10 @@ public class Alchimista extends Combattente {
     private final Azione attaccoBase;
     private final Azione distillazione;
     private final List<Azione> formule = new ArrayList<>();
+    private final Set<Reliquia> reliquie = EnumSet.noneOf(Reliquia.class);
     private int livello;
     private int esperienza;
+    private boolean cuoreUsato;
 
     /**
      * Crea un alchimista all'inizio della partita: livello 1, con il pestello in mano,
@@ -209,6 +217,59 @@ public class Alchimista extends Combattente {
         Objects.requireNonNull(formula, "La formula è obbligatoria");
         if (conosceFormula(formula.getNome())) {
             throw new IllegalArgumentException("L'alchimista conosce già " + formula.getNome());
+        }
+    }
+
+    /**
+     * @return le reliquie ottenute, in un insieme non modificabile
+     */
+    public Set<Reliquia> getReliquie() {
+        return Collections.unmodifiableSet(reliquie);
+    }
+
+    /**
+     * @param reliquia una reliquia
+     * @return true se l'alchimista la possiede
+     */
+    public boolean haReliquia(Reliquia reliquia) {
+        return reliquie.contains(reliquia);
+    }
+
+    /**
+     * Aggiunge una reliquia a quelle dell'alchimista; se l'ha già non cambia niente.
+     *
+     * @param reliquia la reliquia ottenuta
+     */
+    public void ottieniReliquia(Reliquia reliquia) {
+        reliquie.add(Objects.requireNonNull(reliquia, "La reliquia è obbligatoria"));
+    }
+
+    /**
+     * @return true se l'alchimista ha il Cuore di Piombo e non l'ha ancora usato in questo scontro
+     */
+    public boolean isCuoreDiPiomboPronto() {
+        return haReliquia(Reliquia.CUORE_DI_PIOMBO) && !cuoreUsato;
+    }
+
+    /**
+     * Rende di nuovo disponibile il Cuore di Piombo: va chiamato prima di ogni nuovo scontro.
+     */
+    public void ricaricaCuoreDiPiombo() {
+        cuoreUsato = false;
+    }
+
+    /**
+     * Toglie la vita come ogni combattente, ma se il danno lo sconfiggerebbe
+     * e il Cuore di Piombo è pronto, l'alchimista resta con 1 punto vita
+     * e il Cuore resta scarico fino allo scontro successivo.
+     */
+    @Override
+    public void subisciDanno(int danno) {
+        if (danno >= getVita() && !isSconfitto() && isCuoreDiPiomboPronto()) {
+            cuoreUsato = true;
+            super.subisciDanno(getVita() - 1);
+        } else {
+            super.subisciDanno(danno);
         }
     }
 

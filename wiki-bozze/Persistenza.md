@@ -19,7 +19,7 @@ Se il file non si riesce a scrivere (per esempio la cartella è protetta), il gi
 
 ## Cosa salvo
 
-Il file contiene otto valori:
+Il file contiene nove valori:
 
 | Dato | Perché |
 |---|---|
@@ -29,6 +29,7 @@ Il file contiene otto valori:
 | `vita` | i punti vita dell'alchimista |
 | `reagenti` | i reagenti dell'alchimista |
 | `formule` | i nomi delle formule conosciute, nell'ordine in cui compaiono |
+| `reliquie` | i nomi delle reliquie ottenute dai guardiani |
 | `piano` | il piano da cui riprendere |
 | `seme` | il numero da cui nasce il generatore casuale dei nemici |
 
@@ -47,6 +48,9 @@ Esempio di file:
     "Polvere Cristallizzante",
     "Corazza di Sale"
   ],
+  "reliquie": [
+    "Cuore di Piombo"
+  ],
   "piano": 6,
   "seme": -4962768465676381896
 }
@@ -58,7 +62,9 @@ Delle formule salvo solo il nome. Una formula è un oggetto con il suo comportam
 
 Non salvo nemmeno la vita massima e i reagenti massimi: dipendono solo dal livello, quindi il costruttore di `Alchimista` li ricalcola. Salvarli avrebbe permesso un file con un massimo che non corrisponde al livello.
 
-Un salvataggio fatto con la versione precedente del gioco (senza livello e formule) non si carica e si comincia una partita nuova. Non ho scritto una conversione perché il gioco non è ancora stato pubblicato e nessuno ha salvataggi vecchi da perdere.
+Anche delle reliquie salvo solo il nome, e al caricamento `Reliquia.trova(nome)` le ritrova. Potevo ricavarle dal piano (chi è al piano 5 o oltre ha battuto il Golem), ma sarebbe stata una regola nascosta che smette di funzionare appena una reliquia si ottiene in un altro modo. Non salvo se il Cuore di Piombo è già stato usato: si salva solo tra un piano e l'altro, quando il Cuore è sempre pronto.
+
+Un salvataggio fatto con una versione precedente del gioco (senza livello e formule, oppure senza reliquie) non si carica e si comincia una partita nuova. Non ho scritto una conversione perché il gioco non è ancora stato pubblicato e nessuno ha salvataggi vecchi da perdere.
 
 ## Il seme
 
@@ -89,5 +95,5 @@ L'errore è sparito con i guardiani. In quei piani ora c'è sempre il guardiano 
 ## Estensioni future
 
 - Per salvare in un altro formato o su un server basta una nuova classe che implementa `GestoreSalvataggi`.
-- Quando aggiungerò reliquie, strumenti e oggetti, li aggiungerò a `DatiPartita`, salvando il nome come per le formule.
+- Quando aggiungerò strumenti e oggetti, li aggiungerò a `DatiPartita`, salvando il nome come per formule e reliquie.
 - Più salvataggi con un pulsante "Salva": `SalvataggioJson` riceve già il file dal costruttore, quindi potrei creare un gestore per ogni slot.

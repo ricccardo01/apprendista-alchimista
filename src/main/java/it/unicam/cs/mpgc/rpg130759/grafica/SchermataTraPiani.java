@@ -2,6 +2,7 @@ package it.unicam.cs.mpgc.rpg130759.grafica;
 
 import it.unicam.cs.mpgc.rpg130759.modello.Alchimista;
 import it.unicam.cs.mpgc.rpg130759.modello.Partita;
+import it.unicam.cs.mpgc.rpg130759.modello.Reliquia;
 import it.unicam.cs.mpgc.rpg130759.modello.Zona;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -9,11 +10,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
  * La pausa tra uno scontro e l'altro: dice quale piano è stato superato,
- * se l'alchimista è salito di livello, quanto ha recuperato e se sta entrando
+ * se l'alchimista è salito di livello o ha ottenuto una reliquia, quanto ha recuperato e se sta entrando
  * in una nuova zona. Va mostrata dopo che la partita è già passata al piano successivo.
  */
 public class SchermataTraPiani {
@@ -22,13 +24,15 @@ public class SchermataTraPiani {
     /**
      * @param partita la partita, già passata al nuovo piano
      * @param salitoDiLivello true se l'alchimista è appena salito di livello
+     * @param reliquieNuove le reliquie appena ottenute, di solito nessuna
      * @param vitaRecuperata i punti vita recuperati riposando, senza quelli dati dal livello
      * @param reagentiRecuperati i reagenti recuperati riposando, senza quelli dati dal livello
      * @param alProseguire cosa fare quando il giocatore preme il pulsante per andare avanti
      */
-    public SchermataTraPiani(Partita partita, boolean salitoDiLivello, int vitaRecuperata,
-                             int reagentiRecuperati, Runnable alProseguire) {
+    public SchermataTraPiani(Partita partita, boolean salitoDiLivello, List<Reliquia> reliquieNuove,
+                             int vitaRecuperata, int reagentiRecuperati, Runnable alProseguire) {
         Objects.requireNonNull(partita);
+        Objects.requireNonNull(reliquieNuove);
         Objects.requireNonNull(alProseguire);
         int piano = partita.getPiano();
         Alchimista alchimista = partita.getAlchimista();
@@ -41,6 +45,13 @@ public class SchermataTraPiani {
                     + " raggiunto: vita e reagenti massimi aumentano.");
             livelloNuovo.setStyle(Aspetto.STILE_TESTO + " -fx-font-weight: bold;");
             radice.getChildren().add(livelloNuovo);
+        }
+        for (Reliquia reliquia : reliquieNuove) {
+            Label nome = new Label("Reliquia ottenuta: " + reliquia.getNome());
+            nome.setStyle(Aspetto.STILE_TESTO + " -fx-font-weight: bold;");
+            Label descrizione = new Label(reliquia.getDescrizione());
+            descrizione.setStyle(Aspetto.STILE_TESTO);
+            radice.getChildren().addAll(nome, descrizione);
         }
         Label recupero = new Label("Ti riposi e recuperi " + vitaRecuperata + " punti vita e "
                 + reagentiRecuperati + " reagenti.");

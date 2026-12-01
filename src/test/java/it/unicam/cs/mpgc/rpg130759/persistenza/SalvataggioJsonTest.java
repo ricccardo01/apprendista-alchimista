@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import it.unicam.cs.mpgc.rpg130759.modello.Alchimista;
 import it.unicam.cs.mpgc.rpg130759.modello.GeneratoreNemiciPerZona;
 import it.unicam.cs.mpgc.rpg130759.modello.Partita;
+import it.unicam.cs.mpgc.rpg130759.modello.Reliquia;
 import it.unicam.cs.mpgc.rpg130759.modello.Ricettario;
 
 import java.io.IOException;
@@ -15,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -68,7 +70,36 @@ class SalvataggioJsonTest {
     @Test
     void unaFormulaSconosciutaValeComeNessunSalvataggio() throws IOException {
         Files.writeString(file(), "{\"nome\": \"Mira\", \"livello\": 1, \"esperienza\": 0, \"vita\": 50, "
-                + "\"reagenti\": 5, \"formule\": [\"Formula inventata\"], \"piano\": 3, \"seme\": 1}");
+                + "\"reagenti\": 5, \"formule\": [\"Formula inventata\"], \"reliquie\": [], \"piano\": 3, \"seme\": 1}");
+
+        assertTrue(new SalvataggioJson(file()).carica().isEmpty());
+    }
+
+    @Test
+    void leReliquieSiSalvanoESiRicaricano() {
+        Alchimista alchimista = new Alchimista("Mira");
+        alchimista.ottieniReliquia(Reliquia.CUORE_DI_PIOMBO);
+        alchimista.ottieniReliquia(Reliquia.MONOCOLO_DEL_MAESTRO);
+        SalvataggioJson salvataggio = new SalvataggioJson(file());
+
+        salvataggio.salva(new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, 9));
+        Alchimista caricato = salvataggio.carica().orElseThrow().getAlchimista();
+
+        assertEquals(Set.of(Reliquia.CUORE_DI_PIOMBO, Reliquia.MONOCOLO_DEL_MAESTRO), caricato.getReliquie());
+    }
+
+    @Test
+    void unaReliquiaSconosciutaValeComeNessunSalvataggio() throws IOException {
+        Files.writeString(file(), "{\"nome\": \"Mira\", \"livello\": 1, \"esperienza\": 0, \"vita\": 50, "
+                + "\"reagenti\": 5, \"formule\": [], \"reliquie\": [\"Reliquia inventata\"], \"piano\": 3, \"seme\": 1}");
+
+        assertTrue(new SalvataggioJson(file()).carica().isEmpty());
+    }
+
+    @Test
+    void unSalvataggioSenzaReliquieValeComeNessunSalvataggio() throws IOException {
+        Files.writeString(file(), "{\"nome\": \"Mira\", \"livello\": 1, \"esperienza\": 0, \"vita\": 50, "
+                + "\"reagenti\": 5, \"formule\": [], \"piano\": 3, \"seme\": 1}");
 
         assertTrue(new SalvataggioJson(file()).carica().isEmpty());
     }
@@ -127,7 +158,7 @@ class SalvataggioJsonTest {
     @Test
     void unFileConDatiImpossibiliValeComeNessunSalvataggio() throws IOException {
         Files.writeString(file(), "{\"nome\": \"Mira\", \"livello\": 1, \"esperienza\": 0, \"vita\": 500, "
-                + "\"reagenti\": 5, \"formule\": [], \"piano\": 3, \"seme\": 1}");
+                + "\"reagenti\": 5, \"formule\": [], \"reliquie\": [], \"piano\": 3, \"seme\": 1}");
 
         assertTrue(new SalvataggioJson(file()).carica().isEmpty());
     }

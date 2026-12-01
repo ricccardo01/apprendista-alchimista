@@ -2,6 +2,7 @@ package it.unicam.cs.mpgc.rpg130759.modello;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 /**
@@ -59,6 +60,15 @@ public abstract class Nemico extends Combattente {
             }
         }
         return pagabili.get(caso.nextInt(pagabili.size()));
+    }
+
+    /**
+     * I nemici comuni non lasciano niente; i guardiani riscrivono questo metodo.
+     *
+     * @return la reliquia che il nemico lascia quando viene sconfitto, se ne ha una
+     */
+    public Optional<Reliquia> getReliquia() {
+        return Optional.empty();
     }
 
     /**

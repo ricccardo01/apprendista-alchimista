@@ -54,6 +54,8 @@ Ogni zona finisce con un guardiano, più forte dei nemici comuni e con un compor
 
 I colpi del Maestro e della Chimera hanno sempre l'elemento che il guardiano ha in quel momento. I numeri sono provvisori.
 
+Quando vengono sconfitti, il Golem lascia il Cuore di Piombo e il Maestro il Monocolo del Maestro. L'Ampolla della Chimera arriverà insieme alla Camera del Sigillo, perché per ora battere la Chimera vuol dire vincere la partita.
+
 ## Numeri e mosse
 
 Ogni nemico ha 10 reagenti, una mossa gratuita e una mossa forte che costa 6 reagenti. Tutte e due le mosse sono del suo elemento. I numeri sono provvisori.
