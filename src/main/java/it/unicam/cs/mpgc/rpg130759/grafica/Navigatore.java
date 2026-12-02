@@ -72,8 +72,8 @@ public class Navigatore {
      * Il piano e la zona dello scontro, con un avviso se si affronta il guardiano.
      */
     private String titoloDelPiano() {
-        String titolo = "Piano " + partita.getPiano() + " - " + Aspetto.nomeDi(partita.getZona());
-        if (Zona.isPianoDelGuardiano(partita.getPiano())) {
+        String titolo = "Piano " + partita.getPiano() + " - " + Aspetto.luogoDi(partita);
+        if (!partita.isNellaCameraDelSigillo() && Zona.isPianoDelGuardiano(partita.getPiano())) {
             titolo += " - Guardiano";
         }
         return titolo;

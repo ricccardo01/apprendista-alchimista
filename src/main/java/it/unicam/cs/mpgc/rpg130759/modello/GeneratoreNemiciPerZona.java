@@ -8,10 +8,11 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Crea i nemici di ogni zona: tre nemici comuni, uno per principio, e un guardiano.
+ * Crea i nemici di ogni zona: tre nemici comuni, uno per principio, e un guardiano;
+ * nella Camera del Sigillo, sotto l'ultima zona, crea l'Ouroboros.
  * Nei primi piani di una zona si incontrano tutti e tre i nemici comuni, una volta sola,
  * in un ordine mescolato all'inizio della partita; nell'ultimo piano c'è il guardiano.
- * Anche gli elementi dei guardiani si decidono all'inizio della partita.
+ * Anche gli elementi dei guardiani e dell'Ouroboros si decidono all'inizio della partita.
  * Nelle zone più profonde i nemici hanno più vita e colpiscono più forte.
  * I numeri sono provvisori e si sistemano nel bilanciamento.
  */
@@ -28,11 +29,12 @@ public class GeneratoreNemiciPerZona implements GeneratoreNemici {
     private final Elemento primoElementoMaestro;
     private final Elemento secondoElementoMaestro;
     private final Elemento elementoChimera;
+    private final Elemento formaOuroboros;
 
     /**
      * Mescola subito l'ordine dei nemici di ogni zona e sceglie gli elementi
-     * dei guardiani. Con lo stesso seme le scelte sono sempre le stesse:
-     * così una partita caricata ritrova i nemici che le mancavano,
+     * dei guardiani e la prima forma dell'Ouroboros. Con lo stesso seme le scelte
+     * sono sempre le stesse: così una partita caricata ritrova i nemici che le mancavano,
      * non quelli già sconfitti, e lo stesso guardiano.
      *
      * @param seme il numero da cui nasce il generatore casuale, usato anche dai nemici per scegliere le mosse
@@ -51,6 +53,7 @@ public class GeneratoreNemiciPerZona implements GeneratoreNemici {
         primoElementoMaestro = elementiMaestro.get(0);
         secondoElementoMaestro = elementiMaestro.get(1);
         elementoChimera = principioACaso();
+        formaOuroboros = principioACaso();
     }
 
     private Elemento principioACaso() {
@@ -64,10 +67,13 @@ public class GeneratoreNemiciPerZona implements GeneratoreNemici {
 
     /**
      * Nei primi piani di una zona segue l'ordine mescolato,
-     * nell'ultimo crea il guardiano della zona.
+     * nell'ultimo crea il guardiano della zona; nella Camera del Sigillo crea l'Ouroboros.
      */
     @Override
     public Nemico creaNemico(int piano) {
+        if (piano == Zona.PIANO_DEL_SIGILLO) {
+            return new Ouroboros(formaOuroboros, caso);
+        }
         Zona zona = Zona.delPiano(piano);
         if (Zona.isPianoDelGuardiano(piano)) {
             return creaGuardiano(zona);

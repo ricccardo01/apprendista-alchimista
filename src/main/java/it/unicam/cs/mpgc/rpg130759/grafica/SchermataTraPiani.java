@@ -82,9 +82,14 @@ public class SchermataTraPiani {
 
     /**
      * Se il nuovo piano è il primo della sua zona annuncia il cambio di zona,
-     * se è quello del guardiano avvisa il giocatore.
+     * se è quello del guardiano avvisa il giocatore; prima della Camera del Sigillo
+     * racconta la porta che le tre reliquie aprono.
      */
     private static String testoZona(int piano) {
+        if (piano == Zona.PIANO_DEL_SIGILLO) {
+            return "Le tre reliquie aprono la porta della " + Aspetto.CAMERA_DEL_SIGILLO
+                    + ". Dentro ti aspetta l'ultimo nemico.";
+        }
         String zonaAttuale = Aspetto.nomeDi(Zona.delPiano(piano));
         if (Zona.posizioneNellaZona(piano) == 0) {
             return "Entri in una nuova zona: " + zonaAttuale;

@@ -15,6 +15,12 @@ public enum Zona {
     /** L'ultimo piano dell'ultima zona: aggiungendo una zona cresce da solo. */
     public static final int ULTIMO_PIANO = values().length * PIANI_PER_ZONA;
 
+    /**
+     * La Camera del Sigillo: il piano sotto l'ultima zona, dove c'è solo il nemico finale.
+     * Non appartiene a nessuna zona.
+     */
+    public static final int PIANO_DEL_SIGILLO = ULTIMO_PIANO + 1;
+
     private static final int MOLTIPLICATORE_ESPERIENZA_GUARDIANO = 2;
 
     private final int esperienzaPerScontro;

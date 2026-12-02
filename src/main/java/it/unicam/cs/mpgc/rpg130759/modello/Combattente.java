@@ -99,19 +99,34 @@ public abstract class Combattente {
     /**
      * Subisce un colpo di un certo elemento: il danno viene moltiplicato
      * in base al vantaggio tra l'elemento del colpo e quello del combattente,
-     * poi gli effetti attivi possono ridurlo.
+     * calcolato da chi attacca, poi gli effetti attivi possono ridurlo.
      *
      * @param danno il danno prima del moltiplicatore, non negativo
      * @param elementoColpo l'elemento del colpo
+     * @param attaccante chi ha lanciato il colpo
      * @return il danno effettivamente calcolato
      */
-    public int subisciColpo(int danno, Elemento elementoColpo) {
-        int dannoFinale = (int) Math.round(danno * elementoColpo.moltiplicatoreContro(elemento));
+    public int subisciColpo(int danno, Elemento elementoColpo, Combattente attaccante) {
+        double moltiplicatore = attaccante.moltiplicatoreDeiColpi(elementoColpo, elemento);
+        int dannoFinale = (int) Math.round(danno * moltiplicatore);
         for (Effetto effetto : effetti) {
             dannoFinale = effetto.modificaDannoSubito(dannoFinale);
         }
         subisciDanno(dannoFinale);
         return dannoFinale;
+    }
+
+    /**
+     * Il moltiplicatore che hanno i colpi di questo combattente contro un bersaglio.
+     * Di base è quello del vantaggio tra i principi; chi ha un potere
+     * che lo cambia, come l'alchimista con l'Ampolla della Chimera, riscrive questo metodo.
+     *
+     * @param elementoColpo l'elemento del colpo
+     * @param elementoBersaglio l'elemento di chi lo riceve
+     * @return il numero per cui moltiplicare il danno
+     */
+    protected double moltiplicatoreDeiColpi(Elemento elementoColpo, Elemento elementoBersaglio) {
+        return elementoColpo.moltiplicatoreContro(elementoBersaglio);
     }
 
     /**

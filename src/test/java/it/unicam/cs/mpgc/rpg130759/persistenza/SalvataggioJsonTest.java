@@ -10,6 +10,7 @@ import it.unicam.cs.mpgc.rpg130759.modello.GeneratoreNemiciPerZona;
 import it.unicam.cs.mpgc.rpg130759.modello.Partita;
 import it.unicam.cs.mpgc.rpg130759.modello.Reliquia;
 import it.unicam.cs.mpgc.rpg130759.modello.Ricettario;
+import it.unicam.cs.mpgc.rpg130759.modello.Zona;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -86,6 +87,22 @@ class SalvataggioJsonTest {
         Alchimista caricato = salvataggio.carica().orElseThrow().getAlchimista();
 
         assertEquals(Set.of(Reliquia.CUORE_DI_PIOMBO, Reliquia.MONOCOLO_DEL_MAESTRO), caricato.getReliquie());
+    }
+
+    @Test
+    void unaPartitaNellaCameraDelSigilloSiRicaricaConTutteLeReliquie() {
+        Alchimista alchimista = new Alchimista("Mira");
+        for (Reliquia reliquia : Reliquia.values()) {
+            alchimista.ottieniReliquia(reliquia);
+        }
+        SalvataggioJson salvataggio = new SalvataggioJson(file());
+
+        salvataggio.salva(new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario,
+                Zona.PIANO_DEL_SIGILLO));
+        Partita caricata = salvataggio.carica().orElseThrow();
+
+        assertTrue(caricata.isNellaCameraDelSigillo());
+        assertEquals(Set.of(Reliquia.values()), caricata.getAlchimista().getReliquie());
     }
 
     @Test

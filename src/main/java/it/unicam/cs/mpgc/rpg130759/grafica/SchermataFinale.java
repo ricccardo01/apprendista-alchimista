@@ -30,11 +30,12 @@ public class SchermataFinale {
         Label descrizione = new Label();
         if (partita.getStato() == StatoPartita.VINTA) {
             titolo.setText("Vittoria");
-            descrizione.setText(nome + " ha superato tutti i piani del laboratorio.");
+            descrizione.setText(nome + " ha sconfitto l'Ouroboros nella Camera del Sigillo "
+                    + "e ha superato tutti i piani del laboratorio.");
         } else {
             titolo.setText("Sconfitta");
             descrizione.setText("Il viaggio di " + nome + " si ferma al piano " + partita.getPiano()
-                    + ", nella zona " + Aspetto.nomeDi(partita.getZona()) + ".");
+                    + " (" + Aspetto.luogoDi(partita) + ").");
         }
         titolo.setStyle(Aspetto.STILE_TITOLO);
         descrizione.setStyle(Aspetto.STILE_TESTO);

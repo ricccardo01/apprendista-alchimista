@@ -8,6 +8,8 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 class GuardianiTest {
+    /** Chi lancia i colpi nei test: senza poteri, quindi con il moltiplicatore normale. */
+    private final Combattente attaccante = new CombattenteDiProva(Elemento.NEUTRO);
 
     @Test
     void ilGolemAttaccaUnTurnoSiEUnoNo() {
@@ -73,18 +75,18 @@ class GuardianiTest {
     void laChimeraPrendeLElementoDelColpoDopoAverloSubito() {
         ChimeraDellAlambicco chimera = new ChimeraDellAlambicco(Elemento.ZOLFO, new Random(1));
 
-        int danno = chimera.subisciColpo(10, Elemento.SALE);
+        int danno = chimera.subisciColpo(10, Elemento.SALE, attaccante);
 
         assertEquals(20, danno);
         assertEquals(Elemento.SALE, chimera.getElemento());
-        assertEquals(10, chimera.subisciColpo(10, Elemento.SALE));
+        assertEquals(10, chimera.subisciColpo(10, Elemento.SALE, attaccante));
     }
 
     @Test
     void iColpiNeutriNonCambianoLaChimera() {
         ChimeraDellAlambicco chimera = new ChimeraDellAlambicco(Elemento.MERCURIO, new Random(1));
 
-        chimera.subisciColpo(10, Elemento.NEUTRO);
+        chimera.subisciColpo(10, Elemento.NEUTRO, attaccante);
 
         assertEquals(Elemento.MERCURIO, chimera.getElemento());
     }
@@ -98,7 +100,7 @@ class GuardianiTest {
         artigli.esegui(chimera, bersaglio);
         assertEquals(80, bersaglio.getVita());
 
-        chimera.subisciColpo(1, Elemento.ZOLFO);
+        chimera.subisciColpo(1, Elemento.ZOLFO, attaccante);
         artigli.esegui(chimera, bersaglio);
         assertEquals(75, bersaglio.getVita());
     }
@@ -107,8 +109,8 @@ class GuardianiTest {
     void girandoLeFialeNelVersoGiustoLaChimeraSubisceSempreIlDoppio() {
         ChimeraDellAlambicco chimera = new ChimeraDellAlambicco(Elemento.ZOLFO, new Random(1));
 
-        assertEquals(20, chimera.subisciColpo(10, Elemento.SALE));
-        assertEquals(20, chimera.subisciColpo(10, Elemento.MERCURIO));
-        assertEquals(20, chimera.subisciColpo(10, Elemento.ZOLFO));
+        assertEquals(20, chimera.subisciColpo(10, Elemento.SALE, attaccante));
+        assertEquals(20, chimera.subisciColpo(10, Elemento.MERCURIO, attaccante));
+        assertEquals(20, chimera.subisciColpo(10, Elemento.ZOLFO, attaccante));
     }
 }

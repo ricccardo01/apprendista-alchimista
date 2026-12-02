@@ -274,6 +274,19 @@ public final class Alchimista extends Combattente {
     }
 
     /**
+     * Con l'Ampolla della Chimera i colpi dell'alchimista non vengono mai dimezzati:
+     * il moltiplicatore resta almeno 1, mentre il doppio contro l'elemento giusto resta.
+     */
+    @Override
+    protected double moltiplicatoreDeiColpi(Elemento elementoColpo, Elemento elementoBersaglio) {
+        double moltiplicatore = super.moltiplicatoreDeiColpi(elementoColpo, elementoBersaglio);
+        if (haReliquia(Reliquia.AMPOLLA_DELLA_CHIMERA)) {
+            return Math.max(1, moltiplicatore);
+        }
+        return moltiplicatore;
+    }
+
+    /**
      * @return l'attacco base, la Distillazione e poi le formule, in una lista non modificabile
      */
     @Override

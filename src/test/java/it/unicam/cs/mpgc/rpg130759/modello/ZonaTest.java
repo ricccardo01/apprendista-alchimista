@@ -41,6 +41,7 @@ class ZonaTest {
     @Test
     void unPianoFuoriDalleZoneVieneRifiutato() {
         assertEquals(12, Zona.ULTIMO_PIANO);
+        assertEquals(13, Zona.PIANO_DEL_SIGILLO);
         assertThrows(IllegalArgumentException.class, () -> Zona.delPiano(0));
         assertThrows(IllegalArgumentException.class, () -> Zona.delPiano(13));
     }

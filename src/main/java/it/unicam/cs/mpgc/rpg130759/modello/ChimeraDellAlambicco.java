@@ -2,6 +2,7 @@ package it.unicam.cs.mpgc.rpg130759.modello;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 
 /**
@@ -11,6 +12,7 @@ import java.util.Random;
  * per batterla bisogna variare. I colpi neutri, come l'attacco base, non la cambiano.
  * I suoi colpi hanno sempre il suo elemento del momento.
  * Sceglie le mosse a caso, tra quelle che può pagare.
+ * Quando viene sconfitta lascia l'Ampolla della Chimera.
  * I numeri sono provvisori e si sistemano nel bilanciamento.
  */
 public class ChimeraDellAlambicco extends Nemico {
@@ -36,13 +38,18 @@ public class ChimeraDellAlambicco extends Nemico {
         return scegliACaso(caso);
     }
 
+    @Override
+    public Optional<Reliquia> getReliquia() {
+        return Optional.of(Reliquia.AMPOLLA_DELLA_CHIMERA);
+    }
+
     /**
      * Il colpo fa il suo danno con l'elemento che la chimera ha adesso;
      * solo dopo, se la chimera è ancora in piedi, prende l'elemento del colpo.
      */
     @Override
-    public int subisciColpo(int danno, Elemento elementoColpo) {
-        int dannoFinale = super.subisciColpo(danno, elementoColpo);
+    public int subisciColpo(int danno, Elemento elementoColpo, Combattente attaccante) {
+        int dannoFinale = super.subisciColpo(danno, elementoColpo, attaccante);
         if (elementoColpo != Elemento.NEUTRO && !isSconfitto()) {
             cambiaElemento(elementoColpo);
         }

@@ -86,7 +86,48 @@ class ReliquieTest {
         assertEquals(Optional.of(Reliquia.CUORE_DI_PIOMBO), new GolemDiPiombo(Elemento.SALE).getReliquia());
         assertEquals(Optional.of(Reliquia.MONOCOLO_DEL_MAESTRO),
                 new MaestroCaduto(Elemento.ZOLFO, Elemento.SALE, new Random(1)).getReliquia());
+        assertEquals(Optional.of(Reliquia.AMPOLLA_DELLA_CHIMERA),
+                new ChimeraDellAlambicco(Elemento.SALE, new Random(1)).getReliquia());
         assertTrue(nemicoCheColpisce(1).getReliquia().isEmpty());
+    }
+
+    @Test
+    void senzaLAmpollaUnaFialaSfavorevoleFaMetaDanno() {
+        CombattenteDiProva sale = new CombattenteDiProva(Elemento.SALE, 100, 0);
+
+        new Colpo("Fiala Ardente", 0, 10, Elemento.ZOLFO).esegui(alchimista, sale);
+
+        assertEquals(95, sale.getVita());
+    }
+
+    @Test
+    void conLAmpollaUnaFialaSfavorevoleFaIlDannoPieno() {
+        alchimista.ottieniReliquia(Reliquia.AMPOLLA_DELLA_CHIMERA);
+        CombattenteDiProva sale = new CombattenteDiProva(Elemento.SALE, 100, 0);
+
+        new Colpo("Fiala Ardente", 0, 10, Elemento.ZOLFO).esegui(alchimista, sale);
+
+        assertEquals(90, sale.getVita());
+    }
+
+    @Test
+    void lAmpollaNonToglieIlDoppioDanno() {
+        alchimista.ottieniReliquia(Reliquia.AMPOLLA_DELLA_CHIMERA);
+        CombattenteDiProva mercurio = new CombattenteDiProva(Elemento.MERCURIO, 100, 0);
+
+        new Colpo("Fiala Ardente", 0, 10, Elemento.ZOLFO).esegui(alchimista, mercurio);
+
+        assertEquals(80, mercurio.getVita());
+    }
+
+    @Test
+    void lAmpollaNonAiutaINemici() {
+        alchimista.ottieniReliquia(Reliquia.AMPOLLA_DELLA_CHIMERA);
+        CombattenteDiProva sale = new CombattenteDiProva(Elemento.SALE, 100, 0);
+
+        new Colpo("Fiala Ardente", 0, 10, Elemento.ZOLFO).esegui(new CombattenteDiProva(Elemento.ZOLFO), sale);
+
+        assertEquals(95, sale.getVita());
     }
 
     @Test

@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 class CombattenteTest {
+    /** Chi lancia i colpi nei test: senza poteri, quindi con il moltiplicatore normale. */
+    private final Combattente attaccante = new CombattenteDiProva(Elemento.NEUTRO);
 
     @Test
     void iniziaConVitaEReagentiAlMassimo() {
@@ -51,7 +53,7 @@ class CombattenteTest {
     void unColpoDiElementoVantaggiosoFaIlDoppio() {
         Combattente combattente = new CombattenteDiProva(Elemento.MERCURIO);
 
-        int danno = combattente.subisciColpo(10, Elemento.ZOLFO);
+        int danno = combattente.subisciColpo(10, Elemento.ZOLFO, attaccante);
 
         assertEquals(20, danno);
         assertEquals(30, combattente.getVita());
@@ -61,7 +63,7 @@ class CombattenteTest {
     void unColpoDiElementoSvantaggiosoFaLaMetaArrotondata() {
         Combattente combattente = new CombattenteDiProva(Elemento.SALE);
 
-        int danno = combattente.subisciColpo(5, Elemento.ZOLFO);
+        int danno = combattente.subisciColpo(5, Elemento.ZOLFO, attaccante);
 
         assertEquals(3, danno);
         assertEquals(47, combattente.getVita());

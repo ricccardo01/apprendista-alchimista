@@ -46,6 +46,6 @@ public class ColpoInnato implements Azione {
 
     @Override
     public void esegui(Combattente chi, Combattente bersaglio) {
-        bersaglio.subisciColpo(chi.potenziaDanno(danno), chi.getElemento());
+        bersaglio.subisciColpo(chi.potenziaDanno(danno), chi.getElemento(), chi);
     }
 }

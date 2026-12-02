@@ -57,6 +57,6 @@ public class ColpoInstabile implements Azione {
     @Override
     public void esegui(Combattente chi, Combattente bersaglio) {
         int danno = dannoMinimo + caso.nextInt(dannoMassimo - dannoMinimo + 1);
-        bersaglio.subisciColpo(chi.potenziaDanno(danno), elemento);
+        bersaglio.subisciColpo(chi.potenziaDanno(danno), elemento, chi);
     }
 }

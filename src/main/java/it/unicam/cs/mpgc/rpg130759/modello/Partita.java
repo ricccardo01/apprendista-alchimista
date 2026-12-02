@@ -5,7 +5,8 @@ import java.util.Objects;
 
 /**
  * Una partita intera: l'alchimista scende piano per piano e a ogni piano
- * affronta uno scontro. Tra un piano e l'altro guadagna esperienza, recupera
+ * affronta uno scontro, fino alla Camera del Sigillo sotto l'ultima zona:
+ * battendo il nemico che la custodisce vince la partita. Tra un piano e l'altro guadagna esperienza, recupera
  * parte della vita e metà dei reagenti e, se sale di livello, può imparare
  * una delle formule proposte dal ricettario. È la classe con cui parla la grafica.
  */
@@ -38,15 +39,15 @@ public class Partita {
      * @param alchimista il personaggio del giocatore
      * @param generatore chi decide i nemici dei piani
      * @param ricettario da dove arrivano le formule proposte salendo di livello
-     * @param piano il piano da cui riprendere, da 1 a {@link Zona#ULTIMO_PIANO}
+     * @param piano il piano da cui riprendere, da 1 a {@link Zona#PIANO_DEL_SIGILLO}
      * @throws IllegalArgumentException se il piano non esiste
      */
     public Partita(Alchimista alchimista, GeneratoreNemici generatore, Ricettario ricettario, int piano) {
         this.alchimista = Objects.requireNonNull(alchimista, "L'alchimista è obbligatorio");
         this.generatore = Objects.requireNonNull(generatore, "Il generatore di nemici è obbligatorio");
         this.ricettario = Objects.requireNonNull(ricettario, "Il ricettario è obbligatorio");
-        if (piano < 1 || piano > Zona.ULTIMO_PIANO) {
-            throw new IllegalArgumentException("Il piano deve essere tra 1 e " + Zona.ULTIMO_PIANO);
+        if (piano < 1 || piano > Zona.PIANO_DEL_SIGILLO) {
+            throw new IllegalArgumentException("Il piano deve essere tra 1 e " + Zona.PIANO_DEL_SIGILLO);
         }
         this.piano = piano;
         this.combattimento = new Combattimento(alchimista, generatore.creaNemico(piano));
@@ -67,7 +68,21 @@ public class Partita {
         return generatore.getSeme();
     }
 
+    /**
+     * @return true se l'alchimista è arrivato alla Camera del Sigillo, l'ultimo piano
+     */
+    public boolean isNellaCameraDelSigillo() {
+        return piano == Zona.PIANO_DEL_SIGILLO;
+    }
+
+    /**
+     * @return la zona del piano attuale
+     * @throws IllegalStateException nella Camera del Sigillo, che non appartiene a nessuna zona
+     */
     public Zona getZona() {
+        if (isNellaCameraDelSigillo()) {
+            throw new IllegalStateException("La Camera del Sigillo non appartiene a nessuna zona");
+        }
         return Zona.delPiano(piano);
     }
 
@@ -77,7 +92,7 @@ public class Partita {
 
     /**
      * La partita è persa se l'alchimista è sconfitto, vinta se ha superato
-     * lo scontro dell'ultimo piano.
+     * lo scontro della Camera del Sigillo.
      *
      * @return lo stato attuale della partita
      */
@@ -85,7 +100,7 @@ public class Partita {
         if (alchimista.isSconfitto()) {
             return StatoPartita.PERSA;
         }
-        if (piano == Zona.ULTIMO_PIANO && combattimento.isVinto()) {
+        if (isNellaCameraDelSigillo() && combattimento.isVinto()) {
             return StatoPartita.VINTA;
         }
         return StatoPartita.IN_CORSO;

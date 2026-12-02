@@ -54,7 +54,19 @@ Ogni zona finisce con un guardiano, più forte dei nemici comuni e con un compor
 
 I colpi del Maestro e della Chimera hanno sempre l'elemento che il guardiano ha in quel momento. I numeri sono provvisori.
 
-Quando vengono sconfitti, il Golem lascia il Cuore di Piombo e il Maestro il Monocolo del Maestro. L'Ampolla della Chimera arriverà insieme alla Camera del Sigillo, perché per ora battere la Chimera vuol dire vincere la partita.
+Quando vengono sconfitti, il Golem lascia il Cuore di Piombo, il Maestro il Monocolo del Maestro e la Chimera l'Ampolla della Chimera.
+
+## Camera del Sigillo (piano 13)
+
+Sotto la Fornace c'è la Camera del Sigillo, chiusa da una porta che si apre con le tre reliquie. Dentro c'è solo l'Ouroboros, il nemico finale: batterlo vuol dire vincere la partita.
+
+| Nemico | Vita | Reagenti | Mosse (danno) | Comportamento |
+|---|---|---|---|---|
+| Ouroboros | 100 | 12 | Morso della Coda (12), Stretta delle Spire (18, costa 6) | Ogni volta che viene colpito cambia forma, a caso, appena prima che il colpo arrivi. |
+
+- **Ouroboros**: il serpente che si morde la coda, il simbolo alchemico del ciclo che ricomincia sempre. Non resta mai uguale: la forma che vedi è quella che sta per lasciare.
+
+La forma iniziale è uno dei tre principi, scelto a caso all'inizio della partita. I numeri sono provvisori.
 
 ## Numeri e mosse
 

@@ -36,6 +36,13 @@ class GeneratoreNemiciPerZonaTest {
         assertInstanceOf(ChimeraDellAlambicco.class, generatore.creaNemico(12));
     }
 
+    @Test
+    void nellaCameraDelSigilloCeLOuroboros() {
+        GeneratoreNemiciPerZona generatore = new GeneratoreNemiciPerZona(5);
+
+        assertInstanceOf(Ouroboros.class, generatore.creaNemico(Zona.PIANO_DEL_SIGILLO));
+    }
+
     /**
      * Anche se nel frattempo i nemici hanno usato il generatore casuale per scegliere
      * le mosse, i guardiani ricreati con lo stesso seme hanno lo stesso elemento:
@@ -52,6 +59,8 @@ class GeneratoreNemiciPerZonaTest {
             for (int piano = 4; piano <= Zona.ULTIMO_PIANO; piano += Zona.PIANI_PER_ZONA) {
                 assertEquals(primo.creaNemico(piano).getElemento(), secondo.creaNemico(piano).getElemento());
             }
+            assertEquals(primo.creaNemico(Zona.PIANO_DEL_SIGILLO).getElemento(),
+                    secondo.creaNemico(Zona.PIANO_DEL_SIGILLO).getElemento());
         }
     }
 
@@ -93,8 +102,10 @@ class GeneratoreNemiciPerZonaTest {
     }
 
     @Test
-    void unPianoFuoriDalleZoneVieneRifiutato() {
+    void unPianoCheNonEsisteVieneRifiutato() {
         GeneratoreNemiciPerZona generatore = new GeneratoreNemiciPerZona(1);
-        assertThrows(IllegalArgumentException.class, () -> generatore.creaNemico(13));
+        assertThrows(IllegalArgumentException.class, () -> generatore.creaNemico(0));
+        assertThrows(IllegalArgumentException.class,
+                () -> generatore.creaNemico(Zona.PIANO_DEL_SIGILLO + 1));
     }
 }

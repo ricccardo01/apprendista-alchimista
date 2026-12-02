@@ -60,7 +60,15 @@ class PartitaTest {
     void rifiutaUnPianoCheNonEsiste() {
         assertThrows(IllegalArgumentException.class, () -> new Partita(alchimista, nemiciDeboli, ricettario, 0));
         assertThrows(IllegalArgumentException.class,
-                () -> new Partita(alchimista, nemiciDeboli, ricettario, Zona.ULTIMO_PIANO + 1));
+                () -> new Partita(alchimista, nemiciDeboli, ricettario, Zona.PIANO_DEL_SIGILLO + 1));
+    }
+
+    @Test
+    void laCameraDelSigilloNonAppartieneANessunaZona() {
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, Zona.PIANO_DEL_SIGILLO);
+
+        assertTrue(partita.isNellaCameraDelSigillo());
+        assertThrows(IllegalStateException.class, partita::getZona);
     }
 
     private void vinciLoScontro(Partita partita) {
@@ -122,9 +130,21 @@ class PartitaTest {
     }
 
     @Test
-    void superatoLUltimoPianoLaPartitaEVinta() {
+    void dopoLUltimaZonaSiScendeNellaCameraDelSigillo() {
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, Zona.ULTIMO_PIANO);
+
+        vinciLoScontro(partita);
+        assertEquals(StatoPartita.IN_CORSO, partita.getStato());
+        partita.passaAlPianoSuccessivo();
+
+        assertEquals(Zona.PIANO_DEL_SIGILLO, partita.getPiano());
+        assertFalse(partita.getCombattimento().isFinito());
+    }
+
+    @Test
+    void vintoLoScontroNellaCameraDelSigilloLaPartitaEVinta() {
         Partita partita = new Partita(alchimista, nemiciDeboli, ricettario);
-        for (int piano = 1; piano < Zona.ULTIMO_PIANO; piano++) {
+        for (int piano = 1; piano < Zona.PIANO_DEL_SIGILLO; piano++) {
             vinciLoScontro(partita);
             partita.passaAlPianoSuccessivo();
         }

@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 class EffettiTest {
+    /** Chi lancia i colpi nei test: senza poteri, quindi con il moltiplicatore normale. */
+    private final Combattente attaccante = new CombattenteDiProva(Elemento.NEUTRO);
+
     private final CombattenteDiProva portatore = new CombattenteDiProva(Elemento.NEUTRO);
 
     @Test
@@ -30,7 +33,7 @@ class EffettiTest {
         CombattenteDiProva mercurio = new CombattenteDiProva(Elemento.MERCURIO);
         mercurio.aggiungiEffetto(new CorazzaDiSale());
 
-        int danno = mercurio.subisciColpo(10, Elemento.ZOLFO);
+        int danno = mercurio.subisciColpo(10, Elemento.ZOLFO, attaccante);
 
         assertEquals(10, danno);
         assertEquals(40, mercurio.getVita());
