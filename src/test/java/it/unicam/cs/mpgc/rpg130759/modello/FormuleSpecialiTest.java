@@ -93,7 +93,45 @@ class FormuleSpecialiTest {
     }
 
     @Test
+    void laTrasmutazioneTrasformaVitaInReagenti() {
+        CombattenteDiProva alchimista = new CombattenteDiProva(Elemento.NEUTRO, 50, 20);
+        alchimista.consumaReagenti(15);
+
+        new Trasmutazione().esegui(alchimista, bersaglio);
+
+        assertEquals(42, alchimista.getVita());
+        assertEquals(15, alchimista.getReagenti());
+        assertEquals(50, bersaglio.getVita());
+    }
+
+    @Test
+    void laTrasmutazioneNonFaMaiScendereSottoUnPuntoVita() {
+        chi.subisciDanno(45);
+        Azione trasmutazione = new Trasmutazione();
+
+        trasmutazione.esegui(chi, bersaglio);
+        assertEquals(1, chi.getVita());
+
+        trasmutazione.esegui(chi, bersaglio);
+        assertEquals(1, chi.getVita());
+    }
+
+    @Test
+    void laTrasmutazioneNonFaScattareIlCuoreDiPiombo() {
+        Alchimista alchimista = new Alchimista("Mira");
+        alchimista.ottieniReliquia(Reliquia.CUORE_DI_PIOMBO);
+        alchimista.subisciDanno(alchimista.getVita() - 3);
+
+        new Trasmutazione().esegui(alchimista, bersaglio);
+
+        assertEquals(1, alchimista.getVita());
+        assertTrue(alchimista.isCuoreDiPiomboPronto());
+    }
+
+    @Test
     void leDescrizioniDelleFormuleSpecialiSpieganoCosaFannoInPiu() {
+        assertEquals("Trasforma 8 punti vita in 10 reagenti (mai sotto 1 punto vita)",
+                new Trasmutazione().getDescrizione());
         assertEquals("18 danni (Zolfo), ma chi la usa perde 5 punti vita (mai sotto 1)",
                 new ColpoConRinculo("Esplosione", 8, 18, Elemento.ZOLFO, 5).getDescrizione());
         assertEquals("Da 2 a 20 danni a caso (Mercurio)",

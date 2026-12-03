@@ -15,8 +15,8 @@ class RicettarioTest {
     private final Ricettario ricettario = new Ricettario(new Random(42));
 
     @Test
-    void contieneLeTreFormuleInizialiESetteDaImparare() {
-        assertEquals(10, ricettario.getFormule().size());
+    void contieneLeTreFormuleInizialiEOttoDaImparare() {
+        assertEquals(11, ricettario.getFormule().size());
         assertEquals(3, Ricettario.formuleIniziali().size());
     }
 

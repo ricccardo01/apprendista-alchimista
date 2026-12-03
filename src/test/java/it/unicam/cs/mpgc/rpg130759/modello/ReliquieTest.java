@@ -82,6 +82,27 @@ class ReliquieTest {
     }
 
     @Test
+    void soloConIlMonocoloSiVedeLaProssimaFormaDellOuroboros() {
+        Ouroboros ouroboros = new Ouroboros(Elemento.ZOLFO, new Random(1));
+        Combattimento senzaMonocolo = new Combattimento(alchimista, ouroboros);
+        assertTrue(senzaMonocolo.getProssimoElementoNemicoVisibile().isEmpty());
+
+        alchimista.ottieniReliquia(Reliquia.MONOCOLO_DEL_MAESTRO);
+        Combattimento conMonocolo = new Combattimento(alchimista, ouroboros);
+
+        assertEquals(ouroboros.getProssimoElemento(), conMonocolo.getProssimoElementoNemicoVisibile());
+    }
+
+    @Test
+    void ancheConIlMonocoloUnNemicoCheNonCambiaFormaNonMostraNiente() {
+        alchimista.ottieniReliquia(Reliquia.MONOCOLO_DEL_MAESTRO);
+
+        Combattimento scontro = new Combattimento(alchimista, nemicoCheColpisce(1));
+
+        assertTrue(scontro.getProssimoElementoNemicoVisibile().isEmpty());
+    }
+
+    @Test
     void soloIGuardianiLascianoUnaReliquia() {
         assertEquals(Optional.of(Reliquia.CUORE_DI_PIOMBO), new GolemDiPiombo(Elemento.SALE).getReliquia());
         assertEquals(Optional.of(Reliquia.MONOCOLO_DEL_MAESTRO),

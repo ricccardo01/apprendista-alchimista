@@ -27,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Mostra uno scontro: il nemico in alto, l'alchimista in basso, il registro
@@ -226,11 +227,17 @@ public class SchermataCombattimento {
     /**
      * Finché il combattimento non lo rivela, il riquadro del nemico resta
      * senza colore e l'elemento è un punto di domanda.
+     * Se il combattimento lo permette, mostra anche la prossima forma.
      */
     private void mostraElementoNemico() {
         if (combattimento.isElementoNemicoRivelato()) {
             Elemento elemento = combattimento.getNemico().getElemento();
-            elementoNemico.setText("Elemento: " + elemento.getNome());
+            String testo = "Elemento: " + elemento.getNome();
+            Optional<Elemento> prossimo = combattimento.getProssimoElementoNemicoVisibile();
+            if (prossimo.isPresent()) {
+                testo += " (prossima forma: " + prossimo.get().getNome() + ")";
+            }
+            elementoNemico.setText(testo);
             riquadroNemico.setStyle("-fx-background-color: " + Aspetto.coloreDi(elemento)
                     + "; -fx-background-radius: 8;");
         } else {

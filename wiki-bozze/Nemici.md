@@ -62,7 +62,7 @@ Sotto la Fornace c'è la Camera del Sigillo, chiusa da una porta che si apre con
 
 | Nemico | Vita | Reagenti | Mosse (danno) | Comportamento |
 |---|---|---|---|---|
-| Ouroboros | 100 | 12 | Morso della Coda (12), Stretta delle Spire (18, costa 6) | Ogni volta che viene colpito cambia forma, a caso, appena prima che il colpo arrivi. |
+| Ouroboros | 100 | 12 | Morso della Coda (12), Stretta delle Spire (18, costa 6) | Ogni volta che viene colpito cambia forma, a caso, appena prima che il colpo arrivi. La forma dopo è già decisa e chi ha il Monocolo del Maestro la vede. |
 
 - **Ouroboros**: il serpente che si morde la coda, il simbolo alchemico del ciclo che ricomincia sempre. Non resta mai uguale: la forma che vedi è quella che sta per lasciare.
 

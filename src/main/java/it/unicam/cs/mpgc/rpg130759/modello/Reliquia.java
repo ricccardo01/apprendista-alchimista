@@ -9,7 +9,8 @@ public enum Reliquia {
     CUORE_DI_PIOMBO("Cuore di Piombo",
             "Una volta per scontro, se un colpo ti sconfiggerebbe, resti con 1 punto vita."),
     MONOCOLO_DEL_MAESTRO("Monocolo del Maestro",
-            "Vedi l'elemento del nemico fin dall'inizio dello scontro."),
+            "Vedi l'elemento del nemico fin dall'inizio dello scontro "
+                    + "e, se cambia forma, anche quello che prenderà."),
     AMPOLLA_DELLA_CHIMERA("Ampolla della Chimera",
             "I tuoi colpi con l'elemento sfavorevole fanno il danno pieno invece della metà.");
 

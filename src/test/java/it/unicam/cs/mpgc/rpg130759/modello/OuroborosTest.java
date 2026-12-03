@@ -40,6 +40,19 @@ class OuroborosTest {
     }
 
     @Test
+    void prendeLaFormaGiaDecisaEScegliePrimaQuellaDopo() {
+        Ouroboros ouroboros = new Ouroboros(Elemento.MERCURIO, new Random(3));
+        for (int colpo = 0; colpo < 50; colpo++) {
+            Elemento annunciata = ouroboros.getProssimoElemento().orElseThrow();
+            assertNotEquals(ouroboros.getElemento(), annunciata);
+
+            ouroboros.subisciColpo(1, Elemento.NEUTRO, attaccante);
+
+            assertEquals(annunciata, ouroboros.getElemento());
+        }
+    }
+
+    @Test
     void ilVelenoNonGliFaCambiareForma() {
         Ouroboros ouroboros = new Ouroboros(Elemento.MERCURIO, new Random(1));
         ouroboros.aggiungiEffetto(new Veleno());

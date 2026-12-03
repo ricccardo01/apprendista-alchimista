@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Uno scontro tra l'alchimista e un nemico. Fa rispettare l'ordine dei turni,
@@ -58,6 +59,19 @@ public class Combattimento {
      */
     public boolean isElementoNemicoRivelato() {
         return elementoNemicoRivelato || alchimista.haReliquia(Reliquia.MONOCOLO_DEL_MAESTRO);
+    }
+
+    /**
+     * Solo il Monocolo del Maestro mostra in anticipo come cambierà il nemico.
+     *
+     * @return il prossimo elemento del nemico, se l'alchimista ha il Monocolo
+     *         e il nemico lo ha già deciso; altrimenti vuoto
+     */
+    public Optional<Elemento> getProssimoElementoNemicoVisibile() {
+        if (!alchimista.haReliquia(Reliquia.MONOCOLO_DEL_MAESTRO)) {
+            return Optional.empty();
+        }
+        return nemico.getProssimoElemento();
     }
 
     /**

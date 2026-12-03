@@ -72,6 +72,16 @@ public abstract class Nemico extends Combattente {
     }
 
     /**
+     * Quasi tutti i nemici non decidono in anticipo come cambieranno elemento;
+     * chi lo fa riscrive questo metodo.
+     *
+     * @return l'elemento che il nemico prenderà al prossimo cambio, se è già deciso
+     */
+    public Optional<Elemento> getProssimoElemento() {
+        return Optional.empty();
+    }
+
+    /**
      * Decide la mossa del turno, tra quelle che il nemico può pagare.
      *
      * @return l'azione scelta

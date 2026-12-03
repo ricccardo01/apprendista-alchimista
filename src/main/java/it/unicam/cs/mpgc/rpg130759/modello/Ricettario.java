@@ -37,6 +37,7 @@ public class Ricettario {
         tutte.add(new ColpoConEffetto("Cristalli Pietrificanti", 7, 5, Elemento.SALE,
                 () -> new Pietrificazione()));
         tutte.add(new Preparazione("Catalizzatore", 3, () -> new Catalizzatore()));
+        tutte.add(new Trasmutazione());
         this.formule = List.copyOf(tutte);
     }
 
