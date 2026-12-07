@@ -320,6 +320,38 @@ class CombattimentoTest {
     }
 
     @Test
+    void bereUnaPozioneOccupaIlTurnoEIlNemicoRisponde() {
+        Oggetto pozione = new Mercante().trova("Pozione di Vita");
+        alchimista.aggiungiOggetto(pozione);
+        alchimista.subisciDanno(50);
+        Combattimento scontro = new Combattimento(alchimista, vermeCieco(30, DANNO_MORSO));
+
+        scontro.turnoConOggetto(pozione);
+
+        assertEquals(75, alchimista.getVita());
+        assertEquals(30, scontro.getNemico().getVita());
+        assertTrue(alchimista.getInventario().isEmpty());
+        assertEquals(1, scontro.getTurni());
+        assertEquals(List.of(
+                "Alchimista usa Pozione di Vita",
+                "Alchimista recupera 30 punti vita",
+                "Verme Cieco usa Morso: 5 danni a Alchimista"), scontro.getRegistro());
+    }
+
+    @Test
+    void nonSiUsaUnOggettoCheNonSiHaNeAScontroFinito() {
+        Oggetto pozione = new Mercante().trova("Pozione di Vita");
+        Combattimento scontro = new Combattimento(alchimista, vermeCieco(6, DANNO_MORSO));
+
+        assertThrows(IllegalArgumentException.class, () -> scontro.turnoConOggetto(pozione));
+
+        alchimista.aggiungiOggetto(pozione);
+        scontro.turnoAlchimista(attaccoBase());
+        assertThrows(IllegalStateException.class, () -> scontro.turnoConOggetto(pozione));
+        assertEquals(List.of(pozione), alchimista.getInventario());
+    }
+
+    @Test
     void ilRegistroNonSiModificaDaFuori() {
         Combattimento scontro = new Combattimento(alchimista, vermeCieco(30, DANNO_MORSO));
 

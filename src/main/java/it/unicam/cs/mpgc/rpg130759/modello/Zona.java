@@ -3,11 +3,11 @@ package it.unicam.cs.mpgc.rpg130759.modello;
 /**
  * Le zone del laboratorio, dalla più alta alla più profonda.
  * Ogni zona occupa lo stesso numero di piani, uno dopo l'altro.
- * Più la zona è profonda, più esperienza dà ogni scontro vinto.
+ * Più la zona è profonda, più esperienza e monete dà ogni scontro vinto.
  * L'ultimo piano di ogni zona è custodito da un guardiano, che vale il doppio.
  */
 public enum Zona {
-    CANTINE(40), LABORATORIO(60), FORNACE(80);
+    CANTINE(40, 10), LABORATORIO(60, 15), FORNACE(80, 20);
 
     /** Quanti piani ha ogni zona. */
     public static final int PIANI_PER_ZONA = 4;
@@ -21,12 +21,14 @@ public enum Zona {
      */
     public static final int PIANO_DEL_SIGILLO = ULTIMO_PIANO + 1;
 
-    private static final int MOLTIPLICATORE_ESPERIENZA_GUARDIANO = 2;
+    private static final int MOLTIPLICATORE_GUARDIANO = 2;
 
     private final int esperienzaPerScontro;
+    private final int monetePerScontro;
 
-    Zona(int esperienzaPerScontro) {
+    Zona(int esperienzaPerScontro, int monetePerScontro) {
         this.esperienzaPerScontro = esperienzaPerScontro;
+        this.monetePerScontro = monetePerScontro;
     }
 
     /**
@@ -34,6 +36,13 @@ public enum Zona {
      */
     public int getEsperienzaPerScontro() {
         return esperienzaPerScontro;
+    }
+
+    /**
+     * @return le monete che l'alchimista guadagna vincendo uno scontro in questa zona
+     */
+    public int getMonetePerScontro() {
+        return monetePerScontro;
     }
 
     /**
@@ -54,8 +63,22 @@ public enum Zona {
      * @return i punti esperienza dello scontro vinto
      */
     public static int esperienzaDelPiano(int piano) {
-        int esperienza = delPiano(piano).getEsperienzaPerScontro();
-        return isPianoDelGuardiano(piano) ? esperienza * MOLTIPLICATORE_ESPERIENZA_GUARDIANO : esperienza;
+        return doppioSeCeIlGuardiano(delPiano(piano).getEsperienzaPerScontro(), piano);
+    }
+
+    /**
+     * Calcola le monete che dà lo scontro di un piano: quelle della zona,
+     * doppie se nel piano c'è il guardiano.
+     *
+     * @param piano il numero del piano, da 1 a {@link #ULTIMO_PIANO}
+     * @return le monete dello scontro vinto
+     */
+    public static int moneteDelPiano(int piano) {
+        return doppioSeCeIlGuardiano(delPiano(piano).getMonetePerScontro(), piano);
+    }
+
+    private static int doppioSeCeIlGuardiano(int valore, int piano) {
+        return isPianoDelGuardiano(piano) ? valore * MOLTIPLICATORE_GUARDIANO : valore;
     }
 
     /**

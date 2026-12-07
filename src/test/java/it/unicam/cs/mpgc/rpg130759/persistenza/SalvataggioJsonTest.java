@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import it.unicam.cs.mpgc.rpg130759.modello.Alchimista;
 import it.unicam.cs.mpgc.rpg130759.modello.GeneratoreNemiciPerZona;
+import it.unicam.cs.mpgc.rpg130759.modello.Mercante;
+import it.unicam.cs.mpgc.rpg130759.modello.Oggetto;
 import it.unicam.cs.mpgc.rpg130759.modello.Partita;
 import it.unicam.cs.mpgc.rpg130759.modello.Reliquia;
 import it.unicam.cs.mpgc.rpg130759.modello.Ricettario;
@@ -40,7 +42,7 @@ class SalvataggioJsonTest {
     void unaPartitaSalvataSiRicaricaUguale() {
         Alchimista alchimista = new Alchimista("Mira", 2, 40, 63, 7, List.of(
                 ricettario.trova("Fiala Ardente"), ricettario.trova("Corazza di Sale")));
-        Partita partita = new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, 6);
+        Partita partita = new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, new Mercante(), 6);
         SalvataggioJson salvataggio = new SalvataggioJson(file());
 
         salvataggio.salva(partita);
@@ -58,7 +60,7 @@ class SalvataggioJsonTest {
 
     @Test
     void laPartitaCaricataRiprendeDalloStessoPianoConLoStessoSeme() {
-        Partita partita = new Partita(new Alchimista("Mira"), new GeneratoreNemiciPerZona(42), ricettario, 6);
+        Partita partita = new Partita(new Alchimista("Mira"), new GeneratoreNemiciPerZona(42), ricettario, new Mercante(), 6);
         SalvataggioJson salvataggio = new SalvataggioJson(file());
 
         salvataggio.salva(partita);
@@ -71,7 +73,7 @@ class SalvataggioJsonTest {
     @Test
     void unaFormulaSconosciutaValeComeNessunSalvataggio() throws IOException {
         Files.writeString(file(), "{\"nome\": \"Mira\", \"livello\": 1, \"esperienza\": 0, \"vita\": 50, "
-                + "\"reagenti\": 5, \"formule\": [\"Formula inventata\"], \"reliquie\": [], \"piano\": 3, \"seme\": 1}");
+                + "\"reagenti\": 5, \"formule\": [\"Formula inventata\"], \"reliquie\": [], \"monete\": 0, \"oggetti\": [], \"piano\": 3, \"seme\": 1}");
 
         assertTrue(new SalvataggioJson(file()).carica().isEmpty());
     }
@@ -83,7 +85,7 @@ class SalvataggioJsonTest {
         alchimista.ottieniReliquia(Reliquia.MONOCOLO_DEL_MAESTRO);
         SalvataggioJson salvataggio = new SalvataggioJson(file());
 
-        salvataggio.salva(new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, 9));
+        salvataggio.salva(new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, new Mercante(), 9));
         Alchimista caricato = salvataggio.carica().orElseThrow().getAlchimista();
 
         assertEquals(Set.of(Reliquia.CUORE_DI_PIOMBO, Reliquia.MONOCOLO_DEL_MAESTRO), caricato.getReliquie());
@@ -97,7 +99,7 @@ class SalvataggioJsonTest {
         }
         SalvataggioJson salvataggio = new SalvataggioJson(file());
 
-        salvataggio.salva(new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario,
+        salvataggio.salva(new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, new Mercante(),
                 Zona.PIANO_DEL_SIGILLO));
         Partita caricata = salvataggio.carica().orElseThrow();
 
@@ -108,7 +110,7 @@ class SalvataggioJsonTest {
     @Test
     void unaReliquiaSconosciutaValeComeNessunSalvataggio() throws IOException {
         Files.writeString(file(), "{\"nome\": \"Mira\", \"livello\": 1, \"esperienza\": 0, \"vita\": 50, "
-                + "\"reagenti\": 5, \"formule\": [], \"reliquie\": [\"Reliquia inventata\"], \"piano\": 3, \"seme\": 1}");
+                + "\"reagenti\": 5, \"formule\": [], \"reliquie\": [\"Reliquia inventata\"], \"monete\": 0, \"oggetti\": [], \"piano\": 3, \"seme\": 1}");
 
         assertTrue(new SalvataggioJson(file()).carica().isEmpty());
     }
@@ -116,7 +118,7 @@ class SalvataggioJsonTest {
     @Test
     void unSalvataggioSenzaReliquieValeComeNessunSalvataggio() throws IOException {
         Files.writeString(file(), "{\"nome\": \"Mira\", \"livello\": 1, \"esperienza\": 0, \"vita\": 50, "
-                + "\"reagenti\": 5, \"formule\": [], \"piano\": 3, \"seme\": 1}");
+                + "\"reagenti\": 5, \"formule\": [], \"oggetti\": [], \"piano\": 3, \"seme\": 1}");
 
         assertTrue(new SalvataggioJson(file()).carica().isEmpty());
     }
@@ -129,8 +131,50 @@ class SalvataggioJsonTest {
     }
 
     @Test
+    void moneteEOggettiSiSalvanoESiRicaricano() {
+        Alchimista alchimista = new Alchimista("Mira");
+        alchimista.aggiungiMonete(35);
+        Partita partita = new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, new Mercante(), 5);
+        Oggetto vita = partita.getMercante().trova("Pozione di Vita");
+        Oggetto reagenti = partita.getMercante().trova("Pozione di Reagenti");
+        alchimista.aggiungiOggetto(vita);
+        alchimista.aggiungiOggetto(vita);
+        alchimista.aggiungiOggetto(reagenti);
+        SalvataggioJson salvataggio = new SalvataggioJson(file());
+
+        salvataggio.salva(partita);
+        Alchimista caricato = salvataggio.carica().orElseThrow().getAlchimista();
+
+        assertEquals(35, caricato.getMonete());
+        assertEquals(List.of("Pozione di Vita", "Pozione di Vita", "Pozione di Reagenti"),
+                caricato.getInventario().stream().map(Oggetto::getNome).toList());
+    }
+
+    @Test
+    void unOggettoSconosciutoOTroppiOggettiValgonoComeNessunSalvataggio() throws IOException {
+        SalvataggioJson salvataggio = new SalvataggioJson(file());
+        String inizio = "{\"nome\": \"Mira\", \"livello\": 1, \"esperienza\": 0, \"vita\": 50, "
+                + "\"reagenti\": 5, \"formule\": [], \"reliquie\": [], \"monete\": 0, ";
+
+        Files.writeString(file(), inizio + "\"oggetti\": [\"Pozione inventata\"], \"piano\": 3, \"seme\": 1}");
+        assertTrue(salvataggio.carica().isEmpty());
+
+        Files.writeString(file(), inizio + "\"oggetti\": [\"Pozione di Vita\", \"Pozione di Vita\", "
+                + "\"Pozione di Vita\", \"Pozione di Vita\"], \"piano\": 3, \"seme\": 1}");
+        assertTrue(salvataggio.carica().isEmpty());
+    }
+
+    @Test
+    void unSalvataggioSenzaOggettiValeComeNessunSalvataggio() throws IOException {
+        Files.writeString(file(), "{\"nome\": \"Mira\", \"livello\": 1, \"esperienza\": 0, \"vita\": 50, "
+                + "\"reagenti\": 5, \"formule\": [], \"reliquie\": [], \"piano\": 3, \"seme\": 1}");
+
+        assertTrue(new SalvataggioJson(file()).carica().isEmpty());
+    }
+
+    @Test
     void dopoIlCaricamentoINemiciDellaZonaSonoGliStessi() {
-        Partita partita = new Partita(new Alchimista("Mira"), new GeneratoreNemiciPerZona(42), ricettario, 2);
+        Partita partita = new Partita(new Alchimista("Mira"), new GeneratoreNemiciPerZona(42), ricettario, new Mercante(), 2);
         SalvataggioJson salvataggio = new SalvataggioJson(file());
 
         salvataggio.salva(partita);
@@ -143,9 +187,9 @@ class SalvataggioJsonTest {
     @Test
     void ilNuovoSalvataggioSostituisceQuelloVecchio() {
         SalvataggioJson salvataggio = new SalvataggioJson(file());
-        salvataggio.salva(new Partita(new Alchimista("Mira"), new GeneratoreNemiciPerZona(1), ricettario, 3));
+        salvataggio.salva(new Partita(new Alchimista("Mira"), new GeneratoreNemiciPerZona(1), ricettario, new Mercante(), 3));
 
-        salvataggio.salva(new Partita(new Alchimista("Mira"), new GeneratoreNemiciPerZona(1), ricettario, 4));
+        salvataggio.salva(new Partita(new Alchimista("Mira"), new GeneratoreNemiciPerZona(1), ricettario, new Mercante(), 4));
 
         assertEquals(4, salvataggio.carica().orElseThrow().getPiano());
     }
@@ -160,7 +204,7 @@ class SalvataggioJsonTest {
         Path fileInSottocartella = cartella.resolve("nuova").resolve("salvataggio.json");
 
         new SalvataggioJson(fileInSottocartella).salva(
-                new Partita(new Alchimista("Mira"), new GeneratoreNemiciPerZona(1), ricettario));
+                new Partita(new Alchimista("Mira"), new GeneratoreNemiciPerZona(1), ricettario, new Mercante()));
 
         assertTrue(Files.exists(fileInSottocartella));
     }
@@ -175,7 +219,7 @@ class SalvataggioJsonTest {
     @Test
     void unFileConDatiImpossibiliValeComeNessunSalvataggio() throws IOException {
         Files.writeString(file(), "{\"nome\": \"Mira\", \"livello\": 1, \"esperienza\": 0, \"vita\": 500, "
-                + "\"reagenti\": 5, \"formule\": [], \"reliquie\": [], \"piano\": 3, \"seme\": 1}");
+                + "\"reagenti\": 5, \"formule\": [], \"reliquie\": [], \"monete\": 0, \"oggetti\": [], \"piano\": 3, \"seme\": 1}");
 
         assertTrue(new SalvataggioJson(file()).carica().isEmpty());
     }
@@ -194,7 +238,7 @@ class SalvataggioJsonTest {
     @Test
     void dopoLaCancellazioneNonCeNessunSalvataggio() {
         SalvataggioJson salvataggio = new SalvataggioJson(file());
-        salvataggio.salva(new Partita(new Alchimista("Mira"), new GeneratoreNemiciPerZona(1), ricettario));
+        salvataggio.salva(new Partita(new Alchimista("Mira"), new GeneratoreNemiciPerZona(1), ricettario, new Mercante()));
 
         salvataggio.cancella();
 

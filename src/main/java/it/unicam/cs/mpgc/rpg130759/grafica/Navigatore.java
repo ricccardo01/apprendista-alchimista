@@ -2,6 +2,7 @@ package it.unicam.cs.mpgc.rpg130759.grafica;
 
 import it.unicam.cs.mpgc.rpg130759.modello.Alchimista;
 import it.unicam.cs.mpgc.rpg130759.modello.GeneratoreNemiciPerZona;
+import it.unicam.cs.mpgc.rpg130759.modello.Mercante;
 import it.unicam.cs.mpgc.rpg130759.modello.Partita;
 import it.unicam.cs.mpgc.rpg130759.modello.Reliquia;
 import it.unicam.cs.mpgc.rpg130759.modello.Ricettario;
@@ -54,7 +55,7 @@ public class Navigatore {
     private void iniziaPartita(String nome) {
         Random caso = new Random();
         partita = new Partita(new Alchimista(nome), new GeneratoreNemiciPerZona(caso.nextLong()),
-                new Ricettario(caso));
+                new Ricettario(caso), new Mercante());
         iniziaScontro();
     }
 

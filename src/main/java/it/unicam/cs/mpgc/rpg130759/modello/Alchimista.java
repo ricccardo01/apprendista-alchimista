@@ -10,8 +10,8 @@ import java.util.Set;
 /**
  * Il personaggio del giocatore. Oltre a ciò che ha ogni combattente
  * impugna uno strumento, con cui fa l'attacco base, guadagna esperienza,
- * sale di livello, conosce un numero limitato di formule e raccoglie
- * le reliquie dei guardiani.
+ * sale di livello, conosce un numero limitato di formule, raccoglie
+ * le reliquie dei guardiani e le monete, e porta pochi oggetti nell'inventario.
  * La classe è {@code final}: il costruttore usa metodi come {@link #subisciDanno(int)}
  * e {@link #impara(Azione)}, e una sottoclasse che li riscrivesse li vedrebbe
  * eseguire su un oggetto non ancora finito di costruire.
@@ -22,6 +22,9 @@ public final class Alchimista extends Combattente {
 
     /** Quante formule si possono conoscere insieme, oltre all'attacco base e alla Distillazione. */
     public static final int MASSIMO_FORMULE = 5;
+
+    /** Quanti oggetti si possono portare nell'inventario. */
+    public static final int MASSIMO_OGGETTI = 3;
 
     private static final int VITA_INIZIALE = 100;
     private static final int REAGENTI_INIZIALI = 20;
@@ -37,8 +40,10 @@ public final class Alchimista extends Combattente {
     private final Azione distillazione;
     private final List<Azione> formule = new ArrayList<>();
     private final Set<Reliquia> reliquie = EnumSet.noneOf(Reliquia.class);
+    private final List<Oggetto> inventario = new ArrayList<>();
     private int livello;
     private int esperienza;
+    private int monete;
     private boolean cuoreUsato;
 
     /**
@@ -242,6 +247,85 @@ public final class Alchimista extends Combattente {
      */
     public void ottieniReliquia(Reliquia reliquia) {
         reliquie.add(Objects.requireNonNull(reliquia, "La reliquia è obbligatoria"));
+    }
+
+    public int getMonete() {
+        return monete;
+    }
+
+    /**
+     * @param quantita le monete richieste
+     * @return true se l'alchimista ne ha abbastanza
+     */
+    public boolean haMonete(int quantita) {
+        return monete >= quantita;
+    }
+
+    /**
+     * @param quantita le monete guadagnate, non negative
+     */
+    public void aggiungiMonete(int quantita) {
+        if (quantita < 0) {
+            throw new IllegalArgumentException("Le monete non possono essere negative");
+        }
+        monete += quantita;
+    }
+
+    /**
+     * @param quantita le monete da spendere, non negative
+     * @throws IllegalStateException se le monete non bastano
+     */
+    public void spendiMonete(int quantita) {
+        if (quantita < 0) {
+            throw new IllegalArgumentException("Le monete non possono essere negative");
+        }
+        if (!haMonete(quantita)) {
+            throw new IllegalStateException("Monete insufficienti");
+        }
+        monete -= quantita;
+    }
+
+    /**
+     * @return gli oggetti nell'inventario, in una lista non modificabile;
+     *         lo stesso oggetto compare una volta per ogni copia
+     */
+    public List<Oggetto> getInventario() {
+        return Collections.unmodifiableList(inventario);
+    }
+
+    /**
+     * @return true se nell'inventario c'è posto per un altro oggetto
+     */
+    public boolean haSpazioNellInventario() {
+        return inventario.size() < MASSIMO_OGGETTI;
+    }
+
+    /**
+     * Mette un oggetto nell'inventario.
+     *
+     * @param oggetto l'oggetto da aggiungere
+     * @throws IllegalStateException se l'inventario è pieno
+     */
+    public void aggiungiOggetto(Oggetto oggetto) {
+        Objects.requireNonNull(oggetto, "L'oggetto è obbligatorio");
+        if (!haSpazioNellInventario()) {
+            throw new IllegalStateException("L'inventario è pieno");
+        }
+        inventario.add(oggetto);
+    }
+
+    /**
+     * Usa un oggetto dell'inventario, che viene consumato.
+     *
+     * @param oggetto un oggetto dell'inventario
+     * @param bersaglio l'avversario nello scontro
+     * @throws IllegalArgumentException se l'oggetto non è nell'inventario
+     */
+    public void usaOggetto(Oggetto oggetto, Combattente bersaglio) {
+        if (!inventario.remove(oggetto)) {
+            throw new IllegalArgumentException("L'oggetto non è nell'inventario");
+        }
+        oggetto.usa(this, bersaglio);
     }
 
     /**

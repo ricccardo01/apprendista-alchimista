@@ -39,6 +39,14 @@ class ZonaTest {
     }
 
     @Test
+    void ilGuardianoDaAncheIlDoppioDelleMonete() {
+        assertEquals(10, Zona.moneteDelPiano(1));
+        assertEquals(20, Zona.moneteDelPiano(4));
+        assertEquals(15, Zona.moneteDelPiano(5));
+        assertEquals(40, Zona.moneteDelPiano(12));
+    }
+
+    @Test
     void unPianoFuoriDalleZoneVieneRifiutato() {
         assertEquals(12, Zona.ULTIMO_PIANO);
         assertEquals(13, Zona.PIANO_DEL_SIGILLO);

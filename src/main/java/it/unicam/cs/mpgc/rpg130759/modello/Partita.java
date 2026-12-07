@@ -6,9 +6,10 @@ import java.util.Objects;
 /**
  * Una partita intera: l'alchimista scende piano per piano e a ogni piano
  * affronta uno scontro, fino alla Camera del Sigillo sotto l'ultima zona:
- * battendo il nemico che la custodisce vince la partita. Tra un piano e l'altro guadagna esperienza, recupera
- * parte della vita e metà dei reagenti e, se sale di livello, può imparare
- * una delle formule proposte dal ricettario. È la classe con cui parla la grafica.
+ * battendo il nemico che la custodisce vince la partita. Tra un piano e l'altro guadagna esperienza
+ * e monete, recupera parte della vita e metà dei reagenti e, se sale di livello, può imparare
+ * una delle formule proposte dal ricettario. Dopo ogni guardiano incontra il mercante.
+ * È la classe con cui parla la grafica.
  */
 public class Partita {
     private static final double RECUPERO_VITA_TRA_PIANI = 0.3;
@@ -17,6 +18,7 @@ public class Partita {
     private final Alchimista alchimista;
     private final GeneratoreNemici generatore;
     private final Ricettario ricettario;
+    private final Mercante mercante;
     private int piano;
     private Combattimento combattimento;
     private List<Azione> proposte = List.of();
@@ -27,9 +29,11 @@ public class Partita {
      * @param alchimista il personaggio del giocatore
      * @param generatore chi decide i nemici dei piani
      * @param ricettario da dove arrivano le formule proposte salendo di livello
+     * @param mercante chi vende gli oggetti dopo ogni guardiano
      */
-    public Partita(Alchimista alchimista, GeneratoreNemici generatore, Ricettario ricettario) {
-        this(alchimista, generatore, ricettario, 1);
+    public Partita(Alchimista alchimista, GeneratoreNemici generatore, Ricettario ricettario,
+                   Mercante mercante) {
+        this(alchimista, generatore, ricettario, mercante, 1);
     }
 
     /**
@@ -39,13 +43,16 @@ public class Partita {
      * @param alchimista il personaggio del giocatore
      * @param generatore chi decide i nemici dei piani
      * @param ricettario da dove arrivano le formule proposte salendo di livello
+     * @param mercante chi vende gli oggetti dopo ogni guardiano
      * @param piano il piano da cui riprendere, da 1 a {@link Zona#PIANO_DEL_SIGILLO}
      * @throws IllegalArgumentException se il piano non esiste
      */
-    public Partita(Alchimista alchimista, GeneratoreNemici generatore, Ricettario ricettario, int piano) {
+    public Partita(Alchimista alchimista, GeneratoreNemici generatore, Ricettario ricettario,
+                   Mercante mercante, int piano) {
         this.alchimista = Objects.requireNonNull(alchimista, "L'alchimista è obbligatorio");
         this.generatore = Objects.requireNonNull(generatore, "Il generatore di nemici è obbligatorio");
         this.ricettario = Objects.requireNonNull(ricettario, "Il ricettario è obbligatorio");
+        this.mercante = Objects.requireNonNull(mercante, "Il mercante è obbligatorio");
         if (piano < 1 || piano > Zona.PIANO_DEL_SIGILLO) {
             throw new IllegalArgumentException("Il piano deve essere tra 1 e " + Zona.PIANO_DEL_SIGILLO);
         }
@@ -107,7 +114,7 @@ public class Partita {
     }
 
     /**
-     * Scende al piano successivo: l'alchimista guadagna l'esperienza dello scontro vinto
+     * Scende al piano successivo: l'alchimista guadagna l'esperienza e le monete dello scontro vinto
      * e la reliquia del nemico, se ne lasciava una, perde gli effetti dello scontro,
      * ritrova il Cuore di Piombo pronto, recupera il 30% della vita massima e metà
      * dei reagenti massimi, poi inizia lo scontro con il nuovo nemico.
@@ -125,6 +132,7 @@ public class Partita {
         }
         boolean salito = alchimista.aggiungiEsperienza(Zona.esperienzaDelPiano(piano));
         proposte = salito ? ricettario.proponi(alchimista) : List.of();
+        alchimista.aggiungiMonete(Zona.moneteDelPiano(piano));
         combattimento.getNemico().getReliquia().ifPresent(alchimista::ottieniReliquia);
         alchimista.rimuoviEffetti();
         alchimista.ricaricaCuoreDiPiombo();
@@ -175,6 +183,34 @@ public class Partita {
      */
     public void rinunciaAllaFormula() {
         proposte = List.of();
+    }
+
+    public Mercante getMercante() {
+        return mercante;
+    }
+
+    /**
+     * Il mercante aspetta all'ingresso del piano che segue ogni guardiano:
+     * si può comprare finché lo scontro del piano non è iniziato.
+     *
+     * @return true se adesso si può comprare dal mercante
+     */
+    public boolean isMercantePresente() {
+        return piano > 1 && Zona.isPianoDelGuardiano(piano - 1) && combattimento.getTurni() == 0;
+    }
+
+    /**
+     * Compra un oggetto dal mercante.
+     *
+     * @param oggetto un oggetto in vendita
+     * @throws IllegalStateException se il mercante non c'è, o mancano monete o spazio nell'inventario
+     * @throws IllegalArgumentException se il mercante non vende l'oggetto
+     */
+    public void compra(Oggetto oggetto) {
+        if (!isMercantePresente()) {
+            throw new IllegalStateException("Il mercante non è qui");
+        }
+        mercante.vendi(oggetto, alchimista);
     }
 
     private void controllaProposta(Azione formula) {

@@ -139,14 +139,9 @@ public class Combattimento {
     }
 
     /**
-     * Gioca un turno completo: l'alchimista usa l'azione scelta, poi il nemico,
-     * se è ancora in piedi e non è bloccato, risponde con una mossa sua.
-     * Se nessuno è caduto agiscono gli effetti di fine turno e, se lo scontro
-     * continua ancora, il nemico recupera qualche reagente. L'alchimista no:
-     * per recuperarli deve distillare.
-     * Appena uno dei due cade lo scontro si ferma: se il nemico sconfigge l'alchimista,
-     * un veleno sul nemico non fa più in tempo ad agire, e lo stesso vale se l'alchimista
-     * cade per un effetto di fine turno. Così non possono cadere tutti e due.
+     * Gioca un turno completo in cui l'alchimista usa l'azione scelta;
+     * poi il nemico risponde e agiscono gli effetti di fine turno.
+     * Appena uno dei due cade lo scontro si ferma, così non possono cadere tutti e due.
      *
      * @param azione la mossa scelta dal giocatore, tra quelle dell'alchimista
      * @throws IllegalStateException se lo scontro è già finito o la mossa non si può usare
@@ -154,9 +149,7 @@ public class Combattimento {
      * @throws IllegalArgumentException se l'alchimista non conosce l'azione
      */
     public void turnoAlchimista(Azione azione) {
-        if (isFinito()) {
-            throw new IllegalStateException("Il combattimento è già finito");
-        }
+        controllaCheNonSiaFinito();
         if (!alchimista.getAzioni().contains(azione)) {
             throw new IllegalArgumentException("L'alchimista non conosce questa azione");
         }
@@ -169,6 +162,52 @@ public class Combattimento {
         int vitaAlchimistaPrima = alchimista.getVita();
         dannoInflitto += esegui(alchimista, azione, nemico);
         dannoSubito += Math.max(0, vitaAlchimistaPrima - alchimista.getVita());
+        completaIlTurno();
+    }
+
+    /**
+     * Gioca un turno completo in cui l'alchimista, invece di fare una mossa,
+     * usa un oggetto dell'inventario, che viene consumato;
+     * poi il turno continua come dopo una mossa: il nemico risponde
+     * e agiscono gli effetti di fine turno.
+     *
+     * @param oggetto un oggetto dell'inventario dell'alchimista
+     * @throws IllegalStateException se lo scontro è già finito
+     * @throws IllegalArgumentException se l'oggetto non è nell'inventario
+     */
+    public void turnoConOggetto(Oggetto oggetto) {
+        controllaCheNonSiaFinito();
+        if (!alchimista.getInventario().contains(oggetto)) {
+            throw new IllegalArgumentException("L'alchimista non ha questo oggetto");
+        }
+        turni++;
+        int vitaPrima = alchimista.getVita();
+        alchimista.usaOggetto(oggetto, nemico);
+        registro.add(alchimista.getNome() + " usa " + oggetto.getNome());
+        int recuperata = alchimista.getVita() - vitaPrima;
+        if (recuperata > 0) {
+            registro.add(alchimista.getNome() + " recupera " + recuperata + " punti vita");
+        }
+        completaIlTurno();
+    }
+
+    private void controllaCheNonSiaFinito() {
+        if (isFinito()) {
+            throw new IllegalStateException("Il combattimento è già finito");
+        }
+    }
+
+    /**
+     * La parte del turno dopo la scelta dell'alchimista: il nemico,
+     * se è ancora in piedi e non è bloccato, risponde con una mossa sua.
+     * Se nessuno è caduto agiscono gli effetti di fine turno e, se lo scontro
+     * continua ancora, il nemico recupera qualche reagente. L'alchimista no:
+     * per recuperarli deve distillare.
+     * Appena uno dei due cade lo scontro si ferma: se il nemico sconfigge l'alchimista,
+     * un veleno sul nemico non fa più in tempo ad agire, e lo stesso vale se l'alchimista
+     * cade per un effetto di fine turno. Così non possono cadere tutti e due.
+     */
+    private void completaIlTurno() {
         if (!nemico.isSconfitto()) {
             turnoNemico();
         }

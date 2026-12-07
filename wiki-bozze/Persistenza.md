@@ -19,7 +19,7 @@ Se il file non si riesce a scrivere (per esempio la cartella è protetta), il gi
 
 ## Cosa salvo
 
-Il file contiene nove valori:
+Il file contiene undici valori:
 
 | Dato | Perché |
 |---|---|
@@ -30,6 +30,8 @@ Il file contiene nove valori:
 | `reagenti` | i reagenti dell'alchimista |
 | `formule` | i nomi delle formule conosciute, nell'ordine in cui compaiono |
 | `reliquie` | i nomi delle reliquie ottenute dai guardiani |
+| `monete` | le monete dell'alchimista |
+| `oggetti` | i nomi degli oggetti nell'inventario, uno per ogni copia |
 | `piano` | il piano da cui riprendere |
 | `seme` | il numero da cui nasce il generatore casuale dei nemici |
 
@@ -51,6 +53,11 @@ Esempio di file:
   "reliquie": [
     "Cuore di Piombo"
   ],
+  "monete": 25,
+  "oggetti": [
+    "Pozione di Vita",
+    "Pozione di Vita"
+  ],
   "piano": 6,
   "seme": -4962768465676381896
 }
@@ -64,7 +71,9 @@ Non salvo nemmeno la vita massima e i reagenti massimi: dipendono solo dal livel
 
 Anche delle reliquie salvo solo il nome, e al caricamento `Reliquia.trova(nome)` le ritrova. Potevo ricavarle dal piano (chi è al piano 5 o oltre ha battuto il Golem), ma sarebbe stata una regola nascosta che smette di funzionare appena una reliquia si ottiene in un altro modo. Non salvo se il Cuore di Piombo è già stato usato: si salva solo tra un piano e l'altro, quando il Cuore è sempre pronto.
 
-Un salvataggio fatto con una versione precedente del gioco (senza livello e formule, oppure senza reliquie) non si carica e si comincia una partita nuova. Non ho scritto una conversione perché il gioco non è ancora stato pubblicato e nessuno ha salvataggi vecchi da perdere.
+Lo stesso vale per gli oggetti: salvo i nomi, e al caricamento il mercante li ritrova con `trova(nome)`, e poi lo stesso mercante viene passato alla partita. Due pozioni uguali compaiono due volte. Un file con più di 3 oggetti vale come rovinato, perché nell'inventario non ci starebbero.
+
+Un salvataggio fatto con una versione precedente del gioco (senza livello e formule, senza reliquie, oppure senza oggetti) non si carica e si comincia una partita nuova. Non ho scritto una conversione perché il gioco non è ancora stato pubblicato e nessuno ha salvataggi vecchi da perdere.
 
 ## Il seme
 
@@ -95,5 +104,5 @@ L'errore è sparito con i guardiani. In quei piani ora c'è sempre il guardiano 
 ## Estensioni future
 
 - Per salvare in un altro formato o su un server basta una nuova classe che implementa `GestoreSalvataggi`.
-- Quando aggiungerò strumenti e oggetti, li aggiungerò a `DatiPartita`, salvando il nome come per formule e reliquie.
+- Quando aggiungerò gli strumenti, li aggiungerò a `DatiPartita`, salvando il nome come per formule, reliquie e oggetti.
 - Più salvataggi con un pulsante "Salva": `SalvataggioJson` riceve già il file dal costruttore, quindi potrei creare un gestore per ogni slot.
