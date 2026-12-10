@@ -2,8 +2,14 @@ package it.unicam.cs.mpgc.rpg130759.grafica;
 
 import it.unicam.cs.mpgc.rpg130759.modello.Alchimista;
 import it.unicam.cs.mpgc.rpg130759.modello.Elemento;
+import it.unicam.cs.mpgc.rpg130759.modello.Oggetto;
 import it.unicam.cs.mpgc.rpg130759.modello.Partita;
 import it.unicam.cs.mpgc.rpg130759.modello.Zona;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Raccoglie in un posto solo come la grafica mostra le cose del modello:
@@ -34,6 +40,36 @@ final class Aspetto {
     static String testoLivello(Alchimista alchimista) {
         return "Livello " + alchimista.getLivello() + "   Esperienza "
                 + alchimista.getEsperienza() + "/" + alchimista.getEsperienzaPerSalire();
+    }
+
+    /**
+     * Quante copie di ogni oggetto ha l'alchimista, nell'ordine in cui li ha presi.
+     * Le copie di un oggetto sono lo stesso oggetto ripetuto nell'inventario.
+     */
+    static Map<Oggetto, Integer> contaCopie(Alchimista alchimista) {
+        Map<Oggetto, Integer> copie = new LinkedHashMap<>();
+        for (Oggetto oggetto : alchimista.getInventario()) {
+            copie.merge(oggetto, 1, Integer::sum);
+        }
+        return copie;
+    }
+
+    /**
+     * Il nome di un oggetto con le sue copie, per esempio "Pozione di Vita x2".
+     */
+    static String testoOggetto(Oggetto oggetto, int copie) {
+        return oggetto.getNome() + " x" + copie;
+    }
+
+    /**
+     * Gli oggetti dell'inventario, per esempio "Pozione di Vita x2, Pozione di Reagenti x1".
+     */
+    static String testoInventario(Alchimista alchimista) {
+        List<String> voci = new ArrayList<>();
+        for (Map.Entry<Oggetto, Integer> voce : contaCopie(alchimista).entrySet()) {
+            voci.add(testoOggetto(voce.getKey(), voce.getValue()));
+        }
+        return String.join(", ", voci);
     }
 
     /**

@@ -7,6 +7,7 @@ import it.unicam.cs.mpgc.rpg130759.modello.Combattimento;
 import it.unicam.cs.mpgc.rpg130759.modello.Effetto;
 import it.unicam.cs.mpgc.rpg130759.modello.Elemento;
 import it.unicam.cs.mpgc.rpg130759.modello.Nemico;
+import it.unicam.cs.mpgc.rpg130759.modello.Oggetto;
 import it.unicam.cs.mpgc.rpg130759.modello.Reliquia;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -31,8 +32,9 @@ import java.util.Optional;
 
 /**
  * Mostra uno scontro: il nemico in alto, l'alchimista in basso, il registro
- * a destra e un pulsante per ogni mossa. Non contiene regole del gioco:
- * passa la mossa scelta al combattimento e poi rilegge lo stato dal modello.
+ * a destra, un pulsante per ogni mossa e uno per ogni oggetto dell'inventario.
+ * Non contiene regole del gioco: passa la mossa o l'oggetto scelto
+ * al combattimento e poi rilegge lo stato dal modello.
  * A scontro finito compare il pulsante per andare avanti.
  */
 public class SchermataCombattimento {
@@ -54,6 +56,7 @@ public class SchermataCombattimento {
     private final ListView<String> registro = new ListView<>();
     private final Map<Azione, Button> pulsanti = new LinkedHashMap<>();
     private final FlowPane rigaMosse = new FlowPane(SPAZIO, SPAZIO);
+    private final FlowPane rigaOggetti = new FlowPane(SPAZIO, SPAZIO);
     private final VBox riepilogo = new VBox(SPAZIO / 2);
     private final Label esito = new Label();
     private final Label statistiche = new Label();
@@ -102,7 +105,7 @@ public class SchermataCombattimento {
         Alchimista alchimista = combattimento.getAlchimista();
         Label nomeAlchimista = new Label(alchimista.getNome());
         nomeAlchimista.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
-        Label livello = new Label(Aspetto.testoLivello(alchimista));
+        Label livello = new Label(Aspetto.testoLivello(alchimista) + "   Monete " + alchimista.getMonete());
         vitaAlchimista.setPrefWidth(LARGHEZZA_BARRA);
         VBox riquadroAlchimista = new VBox(SPAZIO / 2, nomeAlchimista, livello, vitaAlchimista, datiAlchimista);
         if (!alchimista.getReliquie().isEmpty()) {
@@ -155,7 +158,7 @@ public class SchermataCombattimento {
 
     /**
      * In fondo ci sono due parti che si alternano: durante lo scontro i pulsanti
-     * delle mosse, a scontro finito il riepilogo con le statistiche e "Continua".
+     * delle mosse e degli oggetti, a scontro finito il riepilogo con le statistiche e "Continua".
      */
     private VBox creaFondo() {
         rigaMosse.setAlignment(Pos.CENTER);
@@ -171,7 +174,10 @@ public class SchermataCombattimento {
         riepilogo.getChildren().addAll(esito, statistiche, continua);
         riepilogo.setAlignment(Pos.CENTER);
 
-        VBox fondo = new VBox(rigaMosse, riepilogo);
+        rigaOggetti.setAlignment(Pos.CENTER);
+        rigaOggetti.setPadding(new Insets(SPAZIO / 2, 0, 0, 0));
+
+        VBox fondo = new VBox(rigaMosse, rigaOggetti, riepilogo);
         fondo.setAlignment(Pos.CENTER);
         fondo.setPadding(new Insets(SPAZIO, 0, 0, 0));
         return fondo;
@@ -185,8 +191,32 @@ public class SchermataCombattimento {
         aggiorna();
     }
 
+    private void usa(Oggetto oggetto) {
+        combattimento.turnoConOggetto(oggetto);
+        if (combattimento.isFinito()) {
+            allaFine.run();
+        }
+        aggiorna();
+    }
+
     /**
-     * Rilegge dal modello vita, reagenti e registro e attiva solo
+     * Un pulsante per ogni tipo di oggetto dell'inventario, con il numero di copie.
+     * Va ricostruita dopo ogni turno, perché usando un oggetto le copie diminuiscono.
+     */
+    private void mostraOggetti() {
+        Label etichetta = new Label("Inventario:");
+        rigaOggetti.getChildren().setAll(etichetta);
+        for (Map.Entry<Oggetto, Integer> voce : Aspetto.contaCopie(combattimento.getAlchimista()).entrySet()) {
+            Oggetto oggetto = voce.getKey();
+            Button pulsante = new Button(Aspetto.testoOggetto(oggetto, voce.getValue()));
+            pulsante.setTooltip(new Tooltip(oggetto.getDescrizione()));
+            pulsante.setOnAction(evento -> usa(oggetto));
+            rigaOggetti.getChildren().add(pulsante);
+        }
+    }
+
+    /**
+     * Rilegge dal modello vita, reagenti, registro e inventario e attiva solo
      * le mosse che l'alchimista può pagare.
      */
     private void aggiorna() {
@@ -203,8 +233,11 @@ public class SchermataCombattimento {
             voce.getValue().setDisable(!combattimento.puoUsare(voce.getKey()));
         }
 
+        mostraOggetti();
+
         boolean finito = combattimento.isFinito();
         mostra(rigaMosse, !finito);
+        mostra(rigaOggetti, !finito && !alchimista.getInventario().isEmpty());
         mostra(riepilogo, finito);
         if (finito) {
             esito.setText(combattimento.isVinto() ? "Hai vinto lo scontro" : "Hai perso lo scontro");

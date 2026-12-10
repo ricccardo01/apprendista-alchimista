@@ -24,7 +24,8 @@ import java.util.Set;
  * Decide quale schermata mostrare nella finestra. Le schermate non si conoscono
  * tra loro: quando il giocatore vuole andare avanti avvisano il navigatore,
  * che sceglie la schermata successiva in base allo stato della partita.
- * Salva la partita prima di ogni scontro, dopo l'eventuale scelta di una formula, e cancella il salvataggio
+ * Salva la partita prima di ogni scontro, dopo l'eventuale scelta di una formula
+ * e l'eventuale visita al mercante, e cancella il salvataggio
  * appena la partita finisce, così non si può continuare una partita finita.
  */
 public class Navigatore {
@@ -118,19 +119,32 @@ public class Navigatore {
         int vitaRecuperata = alchimista.getVita() - vitaPrima - vitaDalLivello;
         int reagentiRecuperati = alchimista.getReagenti() - reagentiPrima - reagentiDalLivello;
         boolean salitoDiLivello = alchimista.getLivello() > livelloPrima;
-        Runnable avanti = partita.getProposte().isEmpty() ? this::iniziaScontro : this::mostraNuovaFormula;
+        Runnable avanti = partita.getProposte().isEmpty() ? this::versoLoScontro : this::mostraNuovaFormula;
         scena.setRoot(new SchermataTraPiani(partita, salitoDiLivello, reliquieNuove, vitaRecuperata,
                 reagentiRecuperati, avanti).getRadice());
     }
 
     private void mostraNuovaFormula() {
-        scena.setRoot(new SchermataNuovaFormula(partita, this::iniziaScontro).getRadice());
+        scena.setRoot(new SchermataNuovaFormula(partita, this::versoLoScontro).getRadice());
+    }
+
+    /**
+     * Dopo la schermata tra i piani e l'eventuale formula nuova: se nel piano
+     * c'è il mercante si passa prima da lui, altrimenti si va subito allo scontro.
+     */
+    private void versoLoScontro() {
+        if (partita.isMercantePresente()) {
+            scena.setRoot(new SchermataNegozio(partita, this::iniziaScontro).getRadice());
+        } else {
+            iniziaScontro();
+        }
     }
 
     /**
      * Salva e mostra lo scontro del piano. Tra un piano e l'altro si arriva qui
-     * solo dopo l'eventuale scelta della formula: le proposte non vengono salvate,
-     * quindi chi chiude il gioco prima rigioca il piano appena vinto.
+     * solo dopo l'eventuale scelta della formula e gli acquisti dal mercante:
+     * le proposte non vengono salvate, quindi chi chiude il gioco prima
+     * rigioca il piano appena vinto; gli acquisti invece finiscono nel salvataggio.
      */
     private void iniziaScontro() {
         salva();

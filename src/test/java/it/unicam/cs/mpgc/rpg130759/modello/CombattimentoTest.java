@@ -339,6 +339,19 @@ class CombattimentoTest {
     }
 
     @Test
+    void ilRegistroDiceQuantiReagentiDaLaPozione() {
+        Oggetto pozione = new Mercante().trova("Pozione di Reagenti");
+        alchimista.aggiungiOggetto(pozione);
+        alchimista.consumaReagenti(15);
+        Combattimento scontro = new Combattimento(alchimista, vermeCieco(30, DANNO_MORSO));
+
+        scontro.turnoConOggetto(pozione);
+
+        assertEquals(15, alchimista.getReagenti());
+        assertEquals("Alchimista recupera 10 reagenti", scontro.getRegistro().get(1));
+    }
+
+    @Test
     void nonSiUsaUnOggettoCheNonSiHaNeAScontroFinito() {
         Oggetto pozione = new Mercante().trova("Pozione di Vita");
         Combattimento scontro = new Combattimento(alchimista, vermeCieco(6, DANNO_MORSO));

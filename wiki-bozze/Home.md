@@ -2,7 +2,7 @@
 
 Questa Wiki documenta il mio progetto d'esame di Metodologie di Programmazione (UNICAM, AA 2025/26).
 
-L'Apprendista Alchimista è un gioco di ruolo a turni scritto in Java, con interfaccia grafica JavaFX. Il protagonista è un apprendista alchimista che scende nelle rovine del laboratorio del suo vecchio maestro. Le rovine sono divise in tre zone (Cantine, Laboratorio, Fornace) e ogni zona termina con un guardiano. Ogni guardiano sconfitto lascia una reliquia che dà un potere per il resto della partita. Le tre reliquie aprono la porta della Camera del Sigillo, sotto la Fornace: lì aspetta l'Ouroboros, e batterlo vuol dire vincere la partita.
+L'Apprendista Alchimista è un gioco di ruolo a turni scritto in Java, con interfaccia grafica JavaFX. Il protagonista è un apprendista alchimista che scende nelle rovine del laboratorio del suo vecchio maestro. Le rovine sono divise in tre zone (Cantine, Laboratorio, Fornace) e ogni zona termina con un guardiano. Ogni guardiano sconfitto lascia una reliquia che dà un potere per il resto della partita. Le tre reliquie aprono la porta della Camera del Sigillo, sotto la Fornace: lì aspetta l'Ouroboros, e batterlo vuol dire vincere la partita. Dopo ogni guardiano si incontra un mercante che vende pozioni, pagate con le monete guadagnate vincendo gli scontri.
 
 Il combattimento si basa sui tre principi dell'alchimia di Paracelso: Zolfo, Mercurio e Sale. Ognuno è forte contro uno degli altri e debole contro il terzo.
 

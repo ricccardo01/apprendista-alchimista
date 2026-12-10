@@ -182,11 +182,16 @@ public class Combattimento {
         }
         turni++;
         int vitaPrima = alchimista.getVita();
+        int reagentiPrima = alchimista.getReagenti();
         alchimista.usaOggetto(oggetto, nemico);
         registro.add(alchimista.getNome() + " usa " + oggetto.getNome());
-        int recuperata = alchimista.getVita() - vitaPrima;
-        if (recuperata > 0) {
-            registro.add(alchimista.getNome() + " recupera " + recuperata + " punti vita");
+        int vitaRecuperata = alchimista.getVita() - vitaPrima;
+        if (vitaRecuperata > 0) {
+            registro.add(alchimista.getNome() + " recupera " + vitaRecuperata + " punti vita");
+        }
+        int reagentiRecuperati = alchimista.getReagenti() - reagentiPrima;
+        if (reagentiRecuperati > 0) {
+            registro.add(alchimista.getNome() + " recupera " + reagentiRecuperati + " reagenti");
         }
         completaIlTurno();
     }

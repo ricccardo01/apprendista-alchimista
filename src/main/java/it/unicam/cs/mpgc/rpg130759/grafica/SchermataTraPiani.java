@@ -56,17 +56,15 @@ public class SchermataTraPiani {
         Label recupero = new Label("Ti riposi e recuperi " + vitaRecuperata + " punti vita e "
                 + reagentiRecuperati + " reagenti.");
         Label stato = new Label("Vita " + alchimista.getVita() + "/" + alchimista.getVitaMassima()
-                + "   Reagenti " + alchimista.getReagenti() + "/" + alchimista.getReagentiMassimi());
+                + "   Reagenti " + alchimista.getReagenti() + "/" + alchimista.getReagentiMassimi()
+                + "   Monete " + alchimista.getMonete());
         Label livello = new Label(Aspetto.testoLivello(alchimista));
         Label zona = new Label(testoZona(piano));
         for (Label testo : new Label[] {recupero, stato, livello, zona}) {
             testo.setStyle(Aspetto.STILE_TESTO);
         }
 
-        String testoPulsante = partita.getProposte().isEmpty()
-                ? "Scendi al piano " + piano
-                : "Scegli una formula nuova";
-        Button avanti = new Button(testoPulsante);
+        Button avanti = new Button(testoPulsante(partita));
         avanti.setOnAction(evento -> alProseguire.run());
 
         radice.getChildren().addAll(recupero, stato, livello, zona, avanti);
@@ -78,6 +76,19 @@ public class SchermataTraPiani {
      */
     public Parent getRadice() {
         return radice;
+    }
+
+    /**
+     * Il pulsante dice cosa viene dopo: la formula nuova, il mercante o lo scontro.
+     */
+    private static String testoPulsante(Partita partita) {
+        if (!partita.getProposte().isEmpty()) {
+            return "Scegli una formula nuova";
+        }
+        if (partita.isMercantePresente()) {
+            return "Incontra il mercante";
+        }
+        return "Scendi al piano " + partita.getPiano();
     }
 
     /**
