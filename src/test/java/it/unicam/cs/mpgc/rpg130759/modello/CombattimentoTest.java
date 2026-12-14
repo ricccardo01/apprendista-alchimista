@@ -321,7 +321,7 @@ class CombattimentoTest {
 
     @Test
     void bereUnaPozioneOccupaIlTurnoEIlNemicoRisponde() {
-        Oggetto pozione = new Mercante().trova("Pozione di Vita");
+        Oggetto pozione = new Mercante(1).trova("Pozione di Vita");
         alchimista.aggiungiOggetto(pozione);
         alchimista.subisciDanno(50);
         Combattimento scontro = new Combattimento(alchimista, vermeCieco(30, DANNO_MORSO));
@@ -340,7 +340,7 @@ class CombattimentoTest {
 
     @Test
     void ilRegistroDiceQuantiReagentiDaLaPozione() {
-        Oggetto pozione = new Mercante().trova("Pozione di Reagenti");
+        Oggetto pozione = new Mercante(1).trova("Pozione di Reagenti");
         alchimista.aggiungiOggetto(pozione);
         alchimista.consumaReagenti(15);
         Combattimento scontro = new Combattimento(alchimista, vermeCieco(30, DANNO_MORSO));
@@ -353,7 +353,7 @@ class CombattimentoTest {
 
     @Test
     void nonSiUsaUnOggettoCheNonSiHaNeAScontroFinito() {
-        Oggetto pozione = new Mercante().trova("Pozione di Vita");
+        Oggetto pozione = new Mercante(1).trova("Pozione di Vita");
         Combattimento scontro = new Combattimento(alchimista, vermeCieco(6, DANNO_MORSO));
 
         assertThrows(IllegalArgumentException.class, () -> scontro.turnoConOggetto(pozione));

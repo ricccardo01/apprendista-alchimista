@@ -12,8 +12,8 @@ import java.util.Set;
  * impugna uno strumento, con cui fa l'attacco base, guadagna esperienza,
  * sale di livello, conosce un numero limitato di formule, raccoglie
  * le reliquie dei guardiani e le monete, e porta pochi oggetti nell'inventario.
- * La classe è {@code final}: il costruttore usa metodi come {@link #subisciDanno(int)}
- * e {@link #impara(Azione)}, e una sottoclasse che li riscrivesse li vedrebbe
+ * La classe è {@code final}: il costruttore usa metodi come {@link #subisciDanno(int)},
+ * {@link #impara(Azione)} e {@link #impugna(Strumento)}, e una sottoclasse che li riscrivesse li vedrebbe
  * eseguire su un oggetto non ancora finito di costruire.
  */
 public final class Alchimista extends Combattente {
@@ -33,10 +33,10 @@ public final class Alchimista extends Combattente {
     private static final int ESPERIENZA_PRIMO_LIVELLO = 100;
     private static final int AUMENTO_SOGLIA_PER_LIVELLO = 50;
     private static final Strumento STRUMENTO_INIZIALE =
-            new Strumento("Pestello di Legno", 6, Elemento.NEUTRO);
+            new Strumento("Pestello di Legno", 6, Elemento.NEUTRO, 0);
 
-    private final Strumento strumento;
-    private final Azione attaccoBase;
+    private Strumento strumento;
+    private Azione attaccoBase;
     private final Azione distillazione;
     private final List<Azione> formule = new ArrayList<>();
     private final Set<Reliquia> reliquie = EnumSet.noneOf(Reliquia.class);
@@ -73,8 +73,7 @@ public final class Alchimista extends Combattente {
     public Alchimista(String nome, int livello, int esperienza, int vita, int reagenti,
                       List<Azione> formule) {
         super(controllaNome(nome), Elemento.NEUTRO, VITA_INIZIALE, REAGENTI_INIZIALI);
-        this.strumento = STRUMENTO_INIZIALE;
-        this.attaccoBase = new AttaccoBase(strumento);
+        impugna(STRUMENTO_INIZIALE);
         this.distillazione = new Distillazione();
         if (livello < 1) {
             throw new IllegalArgumentException("Il livello deve essere almeno 1");
@@ -115,6 +114,17 @@ public final class Alchimista extends Combattente {
 
     public Strumento getStrumento() {
         return strumento;
+    }
+
+    /**
+     * Impugna uno strumento al posto di quello che aveva: da adesso
+     * l'attacco base ha il danno e l'elemento del nuovo strumento.
+     *
+     * @param nuovo lo strumento da impugnare
+     */
+    public void impugna(Strumento nuovo) {
+        this.strumento = Objects.requireNonNull(nuovo, "Lo strumento è obbligatorio");
+        this.attaccoBase = new AttaccoBase(nuovo);
     }
 
     public int getLivello() {

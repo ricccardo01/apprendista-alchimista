@@ -19,7 +19,7 @@ Se il file non si riesce a scrivere (per esempio la cartella è protetta), il gi
 
 ## Cosa salvo
 
-Il file contiene undici valori:
+Il file contiene dodici valori:
 
 | Dato | Perché |
 |---|---|
@@ -29,11 +29,12 @@ Il file contiene undici valori:
 | `vita` | i punti vita dell'alchimista |
 | `reagenti` | i reagenti dell'alchimista |
 | `formule` | i nomi delle formule conosciute, nell'ordine in cui compaiono |
+| `strumento` | il nome dello strumento in mano |
 | `reliquie` | i nomi delle reliquie ottenute dai guardiani |
 | `monete` | le monete dell'alchimista |
 | `oggetti` | i nomi degli oggetti nell'inventario, uno per ogni copia |
 | `piano` | il piano da cui riprendere |
-| `seme` | il numero da cui nasce il generatore casuale dei nemici |
+| `seme` | il numero da cui nascono le scelte casuali della partita: nemici e strumenti del mercante |
 
 Esempio di file:
 
@@ -50,6 +51,7 @@ Esempio di file:
     "Polvere Cristallizzante",
     "Corazza di Sale"
   ],
+  "strumento": "Pinze Roventi",
   "reliquie": [
     "Cuore di Piombo"
   ],
@@ -73,11 +75,15 @@ Anche delle reliquie salvo solo il nome, e al caricamento `Reliquia.trova(nome)`
 
 Lo stesso vale per gli oggetti: salvo i nomi, e al caricamento il mercante li ritrova con `trova(nome)`, e poi lo stesso mercante viene passato alla partita. Due pozioni uguali compaiono due volte. Un file con più di 3 oggetti vale come rovinato, perché nell'inventario non ci starebbero.
 
-Un salvataggio fatto con una versione precedente del gioco (senza livello e formule, senza reliquie, oppure senza oggetti) non si carica e si comincia una partita nuova. Non ho scritto una conversione perché il gioco non è ancora stato pubblicato e nessuno ha salvataggi vecchi da perdere.
+Anche dello strumento salvo il nome. Se è il Pestello di Legno, l'alchimista ricreato lo ha già in mano; altrimenti il mercante lo ritrova con `trovaStrumento(nome)` e l'alchimista lo impugna. Uno strumento che il mercante non conosce rende il salvataggio rovinato.
+
+Un salvataggio fatto con una versione precedente del gioco (senza livello e formule, senza reliquie, senza oggetti oppure senza strumento) non si carica e si comincia una partita nuova. Non ho scritto una conversione perché il gioco non è ancora stato pubblicato e nessuno ha salvataggi vecchi da perdere.
 
 ## Il seme
 
 In ogni zona incontro i tre nemici una volta sola, in un ordine mescolato a inizio partita. Se dopo il caricamento il gioco mescolasse di nuovo, potrei ritrovare un nemico già sconfitto. Potevo salvare l'ordine dei nove nemici; ho preferito salvare il seme. Un generatore casuale (`Random`) creato con lo stesso seme produce sempre la stessa sequenza di numeri, quindi il generatore dei nemici mescola le zone nello stesso ordine di prima. Mi basta un numero.
+
+Lo stesso seme decide anche quali strumenti propone il mercante a ogni visita. Il mercante ha un suo `Random`, creato con lo stesso seme, e mescola il catalogo nel costruttore. Così, se carico una partita al piano 9, il mercante propone gli stessi due strumenti di prima e non quelli di un'altra visita. Una partita ha un seme solo: il generatore e il mercante vanno creati con lo stesso numero, e lo fanno il `Navigatore` per una partita nuova e `DatiPartita` per una caricata. Se qualcuno sbagliasse, il costruttore di `Partita` lancerebbe subito un'eccezione.
 
 ## Come è organizzato il codice
 
@@ -104,5 +110,4 @@ L'errore è sparito con i guardiani. In quei piani ora c'è sempre il guardiano 
 ## Estensioni future
 
 - Per salvare in un altro formato o su un server basta una nuova classe che implementa `GestoreSalvataggi`.
-- Quando aggiungerò gli strumenti, li aggiungerò a `DatiPartita`, salvando il nome come per formule, reliquie e oggetti.
 - Più salvataggi con un pulsante "Salva": `SalvataggioJson` riceve già il file dal costruttore, quindi potrei creare un gestore per ogni slot.

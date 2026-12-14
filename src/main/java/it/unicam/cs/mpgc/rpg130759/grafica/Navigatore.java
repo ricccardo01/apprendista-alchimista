@@ -55,8 +55,9 @@ public class Navigatore {
      */
     private void iniziaPartita(String nome) {
         Random caso = new Random();
-        partita = new Partita(new Alchimista(nome), new GeneratoreNemiciPerZona(caso.nextLong()),
-                new Ricettario(caso), new Mercante());
+        long seme = caso.nextLong();
+        partita = new Partita(new Alchimista(nome), new GeneratoreNemiciPerZona(seme),
+                new Ricettario(caso), new Mercante(seme));
         iniziaScontro();
     }
 

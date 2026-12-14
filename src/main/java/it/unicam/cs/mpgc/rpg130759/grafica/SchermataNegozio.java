@@ -1,8 +1,10 @@
 package it.unicam.cs.mpgc.rpg130759.grafica;
 
 import it.unicam.cs.mpgc.rpg130759.modello.Alchimista;
+import it.unicam.cs.mpgc.rpg130759.modello.Mercante;
 import it.unicam.cs.mpgc.rpg130759.modello.Oggetto;
 import it.unicam.cs.mpgc.rpg130759.modello.Partita;
+import it.unicam.cs.mpgc.rpg130759.modello.Strumento;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -14,9 +16,10 @@ import java.util.Objects;
 
 /**
  * L'incontro con il mercante dopo ogni guardiano: mostra le monete, l'inventario
- * e gli oggetti in vendita, ognuno con il pulsante per comprarlo.
+ * e lo strumento in mano, poi le pozioni e gli strumenti in vendita,
+ * ognuno con il pulsante per comprarlo.
  * Le regole dell'acquisto le controlla la partita: la schermata attiva
- * solo i pulsanti degli oggetti che l'alchimista può comprare.
+ * solo i pulsanti di ciò che l'alchimista può comprare.
  */
 public class SchermataNegozio {
     private static final int LARGHEZZA_RIQUADRO = 240;
@@ -27,7 +30,8 @@ public class SchermataNegozio {
     private final Partita partita;
     private final VBox radice = new VBox(Aspetto.SPAZIO);
     private final Label stato = new Label();
-    private final HBox offerta = new HBox(Aspetto.SPAZIO * 2);
+    private final HBox pozioni = new HBox(Aspetto.SPAZIO * 2);
+    private final HBox strumenti = new HBox(Aspetto.SPAZIO * 2);
 
     /**
      * @param partita la partita, all'ingresso di un piano in cui c'è il mercante
@@ -42,12 +46,14 @@ public class SchermataNegozio {
         Label testo = new Label("Un mercante ha seguito le tue tracce fin qui. Puoi comprare qualcosa prima di scendere.");
         testo.setStyle(Aspetto.STILE_TESTO);
         stato.setStyle(Aspetto.STILE_TESTO);
-        offerta.setAlignment(Pos.CENTER);
+        stato.setAlignment(Pos.CENTER);
+        pozioni.setAlignment(Pos.CENTER);
+        strumenti.setAlignment(Pos.CENTER);
 
         Button prosegui = new Button("Prosegui");
         prosegui.setOnAction(evento -> alProseguire.run());
 
-        radice.getChildren().addAll(titolo, testo, stato, offerta, prosegui);
+        radice.getChildren().addAll(titolo, testo, stato, pozioni, strumenti, prosegui);
         radice.setAlignment(Pos.CENTER);
         aggiorna();
     }
@@ -64,35 +70,55 @@ public class SchermataNegozio {
         aggiorna();
     }
 
+    private void compra(Strumento strumento) {
+        partita.compraStrumento(strumento);
+        aggiorna();
+    }
+
     /**
-     * Rilegge monete e inventario e ricostruisce l'offerta,
-     * attivando solo gli oggetti che l'alchimista può comprare.
+     * Rilegge monete, inventario e strumento e ricostruisce i riquadri,
+     * attivando solo ciò che l'alchimista può comprare.
      */
     private void aggiorna() {
         Alchimista alchimista = partita.getAlchimista();
+        Mercante mercante = partita.getMercante();
         String testo = "Monete " + alchimista.getMonete() + "   Inventario "
                 + alchimista.getInventario().size() + " su " + Alchimista.MASSIMO_OGGETTI;
         if (!alchimista.getInventario().isEmpty()) {
             testo += ": " + Aspetto.testoInventario(alchimista);
         }
+        testo += "\nIn mano: " + alchimista.getStrumento().getNome()
+                + ", " + alchimista.getStrumento().getDescrizione();
         stato.setText(testo);
 
-        offerta.getChildren().clear();
-        for (Oggetto oggetto : partita.getMercante().getOfferta()) {
+        pozioni.getChildren().clear();
+        for (Oggetto oggetto : mercante.getOfferta()) {
             Button compra = new Button("Compra");
-            compra.setDisable(!partita.getMercante().puoComprare(alchimista, oggetto));
+            compra.setDisable(!mercante.puoComprare(alchimista, oggetto));
             compra.setOnAction(evento -> compra(oggetto));
-            offerta.getChildren().add(creaRiquadro(oggetto, compra));
+            pozioni.getChildren().add(creaRiquadro(oggetto.getNome(), oggetto.getPrezzo(),
+                    oggetto.getDescrizione(), compra));
+        }
+
+        strumenti.getChildren().clear();
+        for (Strumento strumento : partita.getStrumentiInVendita()) {
+            boolean inMano = alchimista.getStrumento() == strumento;
+            Button compra = new Button(inMano ? "In mano" : "Compra");
+            compra.setDisable(!mercante.puoComprare(alchimista, strumento));
+            compra.setOnAction(evento -> compra(strumento));
+            strumenti.getChildren().add(creaRiquadro(strumento.getNome(), strumento.getPrezzo(),
+                    "Attacco base: " + strumento.getDescrizione() + ". Prende il posto dello strumento in mano.",
+                    compra));
         }
     }
 
-    private static VBox creaRiquadro(Oggetto oggetto, Button pulsante) {
-        Label nome = new Label(oggetto.getNome());
-        nome.setStyle(STILE_NOME);
-        Label prezzo = new Label("Prezzo: " + oggetto.getPrezzo() + " monete");
-        Label descrizione = new Label(oggetto.getDescrizione());
-        descrizione.setWrapText(true);
-        VBox riquadro = new VBox(Aspetto.SPAZIO / 2, nome, prezzo, descrizione, pulsante);
+    private static VBox creaRiquadro(String nome, int prezzo, String descrizione, Button pulsante) {
+        Label etichettaNome = new Label(nome);
+        etichettaNome.setStyle(STILE_NOME);
+        Label etichettaPrezzo = new Label("Prezzo: " + prezzo + " monete");
+        Label etichettaDescrizione = new Label(descrizione);
+        etichettaDescrizione.setWrapText(true);
+        VBox riquadro = new VBox(Aspetto.SPAZIO / 2, etichettaNome, etichettaPrezzo, etichettaDescrizione, pulsante);
         riquadro.setAlignment(Pos.TOP_CENTER);
         riquadro.setPrefWidth(LARGHEZZA_RIQUADRO);
         riquadro.setStyle(STILE_RIQUADRO);

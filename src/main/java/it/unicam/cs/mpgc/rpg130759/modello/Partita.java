@@ -29,7 +29,7 @@ public class Partita {
      * @param alchimista il personaggio del giocatore
      * @param generatore chi decide i nemici dei piani
      * @param ricettario da dove arrivano le formule proposte salendo di livello
-     * @param mercante chi vende gli oggetti dopo ogni guardiano
+     * @param mercante chi vende oggetti e strumenti dopo ogni guardiano
      */
     public Partita(Alchimista alchimista, GeneratoreNemici generatore, Ricettario ricettario,
                    Mercante mercante) {
@@ -43,9 +43,10 @@ public class Partita {
      * @param alchimista il personaggio del giocatore
      * @param generatore chi decide i nemici dei piani
      * @param ricettario da dove arrivano le formule proposte salendo di livello
-     * @param mercante chi vende gli oggetti dopo ogni guardiano
+     * @param mercante chi vende oggetti e strumenti dopo ogni guardiano
      * @param piano il piano da cui riprendere, da 1 a {@link Zona#PIANO_DEL_SIGILLO}
-     * @throws IllegalArgumentException se il piano non esiste
+     * @throws IllegalArgumentException se il piano non esiste, o se mercante e generatore
+     *         non hanno lo stesso seme
      */
     public Partita(Alchimista alchimista, GeneratoreNemici generatore, Ricettario ricettario,
                    Mercante mercante, int piano) {
@@ -53,6 +54,9 @@ public class Partita {
         this.generatore = Objects.requireNonNull(generatore, "Il generatore di nemici è obbligatorio");
         this.ricettario = Objects.requireNonNull(ricettario, "Il ricettario è obbligatorio");
         this.mercante = Objects.requireNonNull(mercante, "Il mercante è obbligatorio");
+        if (mercante.getSeme() != generatore.getSeme()) {
+            throw new IllegalArgumentException("Il mercante e il generatore dei nemici devono avere lo stesso seme");
+        }
         if (piano < 1 || piano > Zona.PIANO_DEL_SIGILLO) {
             throw new IllegalArgumentException("Il piano deve essere tra 1 e " + Zona.PIANO_DEL_SIGILLO);
         }
@@ -69,6 +73,9 @@ public class Partita {
     }
 
     /**
+     * Una partita ha un seme solo: decide i nemici e anche gli strumenti del mercante,
+     * per questo il costruttore rifiuta un mercante con un seme diverso da quello del generatore.
+     *
      * @return il seme del generatore dei nemici, da salvare per ricreare la partita uguale
      */
     public long getSeme() {
@@ -211,6 +218,38 @@ public class Partita {
             throw new IllegalStateException("Il mercante non è qui");
         }
         mercante.vendi(oggetto, alchimista);
+    }
+
+    /**
+     * @return gli strumenti che il mercante vende in questa visita;
+     *         una lista vuota se il mercante non c'è
+     */
+    public List<Strumento> getStrumentiInVendita() {
+        if (!isMercantePresente()) {
+            return List.of();
+        }
+        return mercante.getStrumentiDopo(zonaSuperata());
+    }
+
+    /**
+     * Compra uno strumento dal mercante: l'alchimista lo impugna subito al posto del suo.
+     *
+     * @param strumento uno degli strumenti in vendita
+     * @throws IllegalStateException se il mercante non c'è, mancano le monete o lo strumento è già in mano
+     * @throws IllegalArgumentException se il mercante non vende lo strumento in questa visita
+     */
+    public void compraStrumento(Strumento strumento) {
+        if (!isMercantePresente()) {
+            throw new IllegalStateException("Il mercante non è qui");
+        }
+        mercante.vendiStrumento(strumento, zonaSuperata(), alchimista);
+    }
+
+    /**
+     * La zona del guardiano appena battuto: il mercante arriva nel piano che lo segue.
+     */
+    private Zona zonaSuperata() {
+        return Zona.delPiano(piano - 1);
     }
 
     private void controllaProposta(Azione formula) {

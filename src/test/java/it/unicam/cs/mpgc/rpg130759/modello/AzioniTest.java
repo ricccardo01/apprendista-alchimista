@@ -9,7 +9,7 @@ class AzioniTest {
 
     @Test
     void lAttaccoBaseUsaDannoEdElementoDelloStrumentoESenzaCosto() {
-        Strumento guanti = new Strumento("Guanti di prova", 6, Elemento.SALE);
+        Strumento guanti = new Strumento("Guanti di prova", 6, Elemento.SALE, 0);
         Azione attacco = new AttaccoBase(guanti);
         Combattente bersaglio = new CombattenteDiProva(Elemento.ZOLFO);
 
@@ -45,7 +45,7 @@ class AzioniTest {
 
     @Test
     void valoriNonValidiNelleAzioniNonSonoAmmessi() {
-        assertThrows(IllegalArgumentException.class, () -> new Strumento("Rotto", 0, Elemento.NEUTRO));
+        assertThrows(IllegalArgumentException.class, () -> new Strumento("Rotto", 0, Elemento.NEUTRO, 0));
         assertThrows(IllegalArgumentException.class, () -> new Colpo("Vuota", 4, 0, Elemento.ZOLFO));
         assertThrows(IllegalArgumentException.class, () -> new Colpo("Gratis", -1, 10, Elemento.ZOLFO));
         assertThrows(NullPointerException.class, () -> new AttaccoBase(null));
@@ -55,7 +55,7 @@ class AzioniTest {
     void leDescrizioniUsanoINumeriVeriDelleAzioni() {
         assertEquals("10 danni (Zolfo)", new Colpo("Fiala Ardente", 5, 10, Elemento.ZOLFO).getDescrizione());
         assertEquals("6 danni (Neutro)",
-                new AttaccoBase(new Strumento("Pestello", 6, Elemento.NEUTRO)).getDescrizione());
+                new AttaccoBase(new Strumento("Pestello", 6, Elemento.NEUTRO, 0)).getDescrizione());
         assertEquals("Recupera 8 reagenti e 5 punti vita", new Distillazione().getDescrizione());
     }
 }

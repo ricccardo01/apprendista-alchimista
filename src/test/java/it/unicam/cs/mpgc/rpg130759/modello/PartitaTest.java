@@ -3,6 +3,7 @@ package it.unicam.cs.mpgc.rpg130759.modello;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,7 +50,7 @@ class PartitaTest {
 
     @Test
     void unaPartitaSalvataRiprendeDalPianoIndicato() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(), 7);
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42), 7);
 
         assertEquals(7, partita.getPiano());
         assertEquals(Zona.LABORATORIO, partita.getZona());
@@ -58,14 +59,21 @@ class PartitaTest {
 
     @Test
     void rifiutaUnPianoCheNonEsiste() {
-        assertThrows(IllegalArgumentException.class, () -> new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(), 0));
+        assertThrows(IllegalArgumentException.class, () -> new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42), 0));
         assertThrows(IllegalArgumentException.class,
-                () -> new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(), Zona.PIANO_DEL_SIGILLO + 1));
+                () -> new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42), Zona.PIANO_DEL_SIGILLO + 1));
+    }
+
+    @Test
+    void rifiutaUnMercanteConUnSemeDiversoDalGeneratore() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(1)));
+        assertEquals(42, new Mercante(42).getSeme());
     }
 
     @Test
     void laCameraDelSigilloNonAppartieneANessunaZona() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(), Zona.PIANO_DEL_SIGILLO);
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42), Zona.PIANO_DEL_SIGILLO);
 
         assertTrue(partita.isNellaCameraDelSigillo());
         assertThrows(IllegalStateException.class, partita::getZona);
@@ -77,7 +85,7 @@ class PartitaTest {
 
     @Test
     void unaNuovaPartitaIniziaDalPrimoPiano() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante());
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42));
 
         assertEquals(1, partita.getPiano());
         assertEquals(Zona.CANTINE, partita.getZona());
@@ -86,14 +94,14 @@ class PartitaTest {
 
     @Test
     void nonSiScendeSenzaAverVintoLoScontro() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante());
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42));
 
         assertThrows(IllegalStateException.class, partita::passaAlPianoSuccessivo);
     }
 
     @Test
     void scendendoSiRecuperaIl30PerCentoDellaVitaEMetaDeiReagenti() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante());
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42));
         Combattimento primoScontro = partita.getCombattimento();
         alchimista.subisciDanno(50);
         alchimista.consumaReagenti(15);
@@ -109,7 +117,7 @@ class PartitaTest {
 
     @Test
     void scendendoSiPerdonoGliEffettiDelloScontro() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante());
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42));
         alchimista.aggiungiEffetto(new CorazzaDiSale());
         vinciLoScontro(partita);
 
@@ -120,7 +128,7 @@ class PartitaTest {
 
     @Test
     void ilRecuperoNonSuperaLaVitaMassima() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante());
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42));
         alchimista.subisciDanno(10);
         vinciLoScontro(partita);
 
@@ -131,7 +139,7 @@ class PartitaTest {
 
     @Test
     void dopoLUltimaZonaSiScendeNellaCameraDelSigillo() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(), Zona.ULTIMO_PIANO);
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42), Zona.ULTIMO_PIANO);
 
         vinciLoScontro(partita);
         assertEquals(StatoPartita.IN_CORSO, partita.getStato());
@@ -143,7 +151,7 @@ class PartitaTest {
 
     @Test
     void vintoLoScontroNellaCameraDelSigilloLaPartitaEVinta() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante());
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42));
         for (int piano = 1; piano < Zona.PIANO_DEL_SIGILLO; piano++) {
             vinciLoScontro(partita);
             partita.passaAlPianoSuccessivo();
@@ -158,7 +166,7 @@ class PartitaTest {
 
     @Test
     void scendendoSiGuadagnaLEsperienzaDellaZonaSenzaProposte() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante());
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42));
         vinciLoScontro(partita);
 
         partita.passaAlPianoSuccessivo();
@@ -169,7 +177,7 @@ class PartitaTest {
 
     @Test
     void ilPianoDelGuardianoDaIlDoppioDellEsperienza() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(), 4);
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42), 4);
         vinciLoScontro(partita);
 
         partita.passaAlPianoSuccessivo();
@@ -179,7 +187,7 @@ class PartitaTest {
 
     @Test
     void scendendoSiGuadagnanoLeMoneteDellaZonaEDoppieDalGuardiano() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(), 3);
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42), 3);
         vinciLoScontro(partita);
         partita.passaAlPianoSuccessivo();
         assertEquals(Zona.CANTINE.getMonetePerScontro(), alchimista.getMonete());
@@ -191,7 +199,7 @@ class PartitaTest {
 
     @Test
     void ilMercanteCeSoloDopoIlGuardiano() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(), 3);
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42), 3);
         assertFalse(partita.isMercantePresente());
 
         vinciLoScontro(partita);
@@ -206,7 +214,7 @@ class PartitaTest {
 
     @Test
     void dalMercanteSiCompraConLeMoneteGuadagnate() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(), 4);
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42), 4);
         vinciLoScontro(partita);
         partita.passaAlPianoSuccessivo();
         Oggetto pozione = partita.getMercante().trova("Pozione di Reagenti");
@@ -220,7 +228,7 @@ class PartitaTest {
     @Test
     void ilMercanteSeNeVaQuandoIniziaLoScontro() {
         alchimista.aggiungiMonete(100);
-        Partita partita = new Partita(alchimista, new GeneratoreDiProva(1000, 1), ricettario, new Mercante(), 5);
+        Partita partita = new Partita(alchimista, new GeneratoreDiProva(1000, 1), ricettario, new Mercante(42), 5);
         Oggetto pozione = partita.getMercante().trova("Pozione di Vita");
         assertTrue(partita.isMercantePresente());
 
@@ -233,10 +241,36 @@ class PartitaTest {
     @Test
     void lontanoDalMercanteNonSiCompra() {
         alchimista.aggiungiMonete(100);
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(), 2);
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42), 2);
         Oggetto pozione = partita.getMercante().trova("Pozione di Vita");
 
         assertThrows(IllegalStateException.class, () -> partita.compra(pozione));
+    }
+
+    @Test
+    void dopoLeCantineIlMercanteVendeGliStrumentiDiQuellaVisita() {
+        Mercante mercante = new Mercante(42);
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, mercante, 4);
+        vinciLoScontro(partita);
+        partita.passaAlPianoSuccessivo();
+        alchimista.aggiungiMonete(100);
+        Strumento strumento = partita.getStrumentiInVendita().get(0);
+
+        partita.compraStrumento(strumento);
+
+        assertEquals(mercante.getStrumentiDopo(Zona.CANTINE), partita.getStrumentiInVendita());
+        assertSame(strumento, alchimista.getStrumento());
+    }
+
+    @Test
+    void lontanoDalMercanteNonSiVendonoStrumenti() {
+        alchimista.aggiungiMonete(100);
+        Mercante mercante = new Mercante(42);
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, mercante, 2);
+        Strumento strumento = mercante.getStrumentiDopo(Zona.CANTINE).get(0);
+
+        assertTrue(partita.getStrumentiInVendita().isEmpty());
+        assertThrows(IllegalStateException.class, () -> partita.compraStrumento(strumento));
     }
 
     /**
@@ -244,7 +278,7 @@ class PartitaTest {
      * così sale di livello e riceve le proposte.
      */
     private Partita partitaConProposte() {
-        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante());
+        Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42));
         alchimista.aggiungiEsperienza(alchimista.getEsperienzaPerSalire() - 1);
         vinciLoScontro(partita);
         partita.passaAlPianoSuccessivo();
@@ -313,7 +347,7 @@ class PartitaTest {
 
     @Test
     void seLAlchimistaVieneSconfittoLaPartitaEPersa() {
-        Partita partita = new Partita(alchimista, nemiciFortissimi, ricettario, new Mercante());
+        Partita partita = new Partita(alchimista, nemiciFortissimi, ricettario, new Mercante(42));
 
         vinciLoScontro(partita);
 

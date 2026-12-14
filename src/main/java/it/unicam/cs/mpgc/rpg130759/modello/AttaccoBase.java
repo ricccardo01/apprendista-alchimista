@@ -4,6 +4,7 @@ import java.util.Objects;
 
 /**
  * Il colpo dato con lo strumento impugnato. Non costa reagenti.
+ * Quando l'alchimista cambia strumento riceve un attacco base nuovo.
  */
 public class AttaccoBase implements Azione {
     private final Strumento strumento;
@@ -27,7 +28,7 @@ public class AttaccoBase implements Azione {
 
     @Override
     public String getDescrizione() {
-        return strumento.getDanno() + " danni (" + strumento.getElemento().getNome() + ")";
+        return strumento.getDescrizione();
     }
 
     @Override

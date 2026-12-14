@@ -153,7 +153,7 @@ class ReliquieTest {
 
     @Test
     void battendoIlGuardianoLAlchimistaOttieneLaSuaReliquia() {
-        Partita partita = new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, new Mercante(), 4);
+        Partita partita = new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, new Mercante(42), 4);
         partita.getCombattimento().getNemico().subisciDanno(1000);
 
         partita.passaAlPianoSuccessivo();
@@ -163,7 +163,7 @@ class ReliquieTest {
 
     @Test
     void battendoUnNemicoComuneNonSiOttieneNiente() {
-        Partita partita = new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, new Mercante());
+        Partita partita = new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, new Mercante(42));
         partita.getCombattimento().getNemico().subisciDanno(1000);
 
         partita.passaAlPianoSuccessivo();
@@ -174,7 +174,7 @@ class ReliquieTest {
     @Test
     void scendendoDiPianoIlCuoreDiPiomboTornaPronto() {
         alchimista.ottieniReliquia(Reliquia.CUORE_DI_PIOMBO);
-        Partita partita = new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, new Mercante());
+        Partita partita = new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, new Mercante(42));
         alchimista.subisciDanno(1000);
         partita.getCombattimento().getNemico().subisciDanno(1000);
 

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class OggettiTest {
     private final Alchimista alchimista = new Alchimista("Alchimista");
-    private final Mercante mercante = new Mercante();
+    private final Mercante mercante = new Mercante(1);
     private final Oggetto pozioneDiVita = mercante.trova("Pozione di Vita");
     private final Oggetto pozioneDiReagenti = mercante.trova("Pozione di Reagenti");
 
