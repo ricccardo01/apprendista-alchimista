@@ -58,4 +58,14 @@ class AzioniTest {
                 new AttaccoBase(new Strumento("Pestello", 6, Elemento.NEUTRO, 0)).getDescrizione());
         assertEquals("Recupera 8 reagenti e 5 punti vita", new Distillazione().getDescrizione());
     }
+
+    @Test
+    void iControlliSuNomeECostoValgonoPerTutteLeAzioniConCosto() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Preparazione("Corazza rotta", -1, () -> new CorazzaDiSale()));
+        assertThrows(IllegalArgumentException.class, () -> new ColpoInnato("Morso", -1, 10));
+        assertThrows(NullPointerException.class, () -> new Attesa(null));
+        assertEquals("Riposo", new Attesa("Riposo").getNome());
+        assertEquals(0, new Attesa("Riposo").getCosto());
+    }
 }

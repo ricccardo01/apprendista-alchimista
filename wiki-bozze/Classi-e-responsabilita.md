@@ -82,6 +82,12 @@ L'attrezzo che l'alchimista tiene in mano: nome, danno ed elemento dell'attacco 
 
 Il colpo con lo strumento. Non costa niente e usa danno ed elemento dello strumento che riceve nel costruttore. Quando l'alchimista cambia strumento, `Alchimista.impugna` crea un attacco base nuovo: l'attacco base non cambia mai il suo strumento.
 
+### `AzioneConCosto` (classe astratta)
+
+Molte azioni ricevono nome e costo dal costruttore e li controllano allo stesso modo: il nome è obbligatorio e il costo non può essere negativo. All'inizio queste righe erano copiate in `Colpo`, `ColpoInnato`, `ColpoInstabile`, `Preparazione` e `Attesa`. Le ho spostate in questa classe astratta, che implementa `Azione` e tiene nome e costo con i loro getter. Le sottoclassi scrivono solo cosa fa l'azione (`esegui`) e come si descrive (`getDescrizione`). Se un giorno cambia un controllo, per esempio un costo massimo, lo cambio in un posto solo.
+
+È una classe astratta e non un'altra interfaccia perché contiene dati (i due campi) e codice comune, come `Effetto`. Non tutte le azioni la usano: `AttaccoBase`, `Distillazione` e `Trasmutazione` hanno nome e costo fissi, scritti nella classe, e implementano `Azione` direttamente. Per il gioco non c'è differenza: il combattimento conosce solo `Azione`.
+
 ### `Colpo`
 
 Una mossa che colpisce il bersaglio con un danno di un elemento. Le mosse che cambiano solo nei numeri (nome, costo, danno, elemento) sono oggetti diversi di questa stessa classe e non classi separate: per esempio la Fiala Ardente dell'alchimista o il morso di un nemico.
@@ -114,7 +120,7 @@ Sono le formule che non cambiano solo nei numeri ma si comportano in modo divers
 
 Il rinculo dell'Esplosione non fa mai scendere sotto 1 punto vita. Così chi la usa non può cadere nello stesso momento del nemico, e vale ancora la regola che in uno scontro non possono essere sconfitti tutti e due. Usarla con poca vita resta comunque un rischio, perché poi basta un colpo del nemico.
 
-`ColpoInstabile` invece implementa direttamente `Azione`, perché in `Colpo` il danno è un numero fisso. Riceve un `Random` nel costruttore, come `NemicoComune`: nei test posso passarne uno con un seme fisso. Il danno estratto passa comunque da `potenziaDanno`, quindi il Catalizzatore lo raddoppia come tutti gli altri colpi. Il valore casuale non va salvato, perché si salva solo tra un piano e l'altro e mai durante uno scontro.
+`ColpoInstabile` invece non è un `Colpo` (estende `AzioneConCosto`), perché in `Colpo` il danno è un numero fisso. Riceve un `Random` nel costruttore, come `NemicoComune`: nei test posso passarne uno con un seme fisso. Il danno estratto passa comunque da `potenziaDanno`, quindi il Catalizzatore lo raddoppia come tutti gli altri colpi. Il valore casuale non va salvato, perché si salva solo tra un piano e l'altro e mai durante uno scontro.
 
 ### `Effetto` (classe astratta)
 
@@ -195,7 +201,7 @@ Un'azione che non fa niente e non costa niente: è il Riposo del Golem. Ho prefe
 
 ### `ColpoInnato`
 
-Un colpo che non ha un elemento suo: usa quello che ha chi lo lancia, nel momento in cui lo lancia (`chi.getElemento()`). Lo usano il Maestro e la Chimera, che cambiano elemento durante lo scontro. Con un `Colpo` normale i loro attacchi sarebbero rimasti dell'elemento iniziale anche dopo il cambio. Nel gioco di oggi non cambierebbe niente, perché l'alchimista è Neutro e subisce danno normale da tutti, ma il modello sarebbe stato incoerente. Lo usa anche l'Ouroboros, che cambia forma a ogni colpo. È una classe a parte e non una sottoclasse di `Colpo`, perché in `Colpo` l'elemento è fisso e obbligatorio.
+Un colpo che non ha un elemento suo: usa quello che ha chi lo lancia, nel momento in cui lo lancia (`chi.getElemento()`). Lo usano il Maestro e la Chimera, che cambiano elemento durante lo scontro. Con un `Colpo` normale i loro attacchi sarebbero rimasti dell'elemento iniziale anche dopo il cambio. Nel gioco di oggi non cambierebbe niente, perché l'alchimista è Neutro e subisce danno normale da tutti, ma il modello sarebbe stato incoerente. Lo usa anche l'Ouroboros, che cambia forma a ogni colpo. È una classe a parte (estende `AzioneConCosto`) e non una sottoclasse di `Colpo`, perché in `Colpo` l'elemento è fisso e obbligatorio.
 
 ### `Oggetto` (interfaccia)
 
@@ -251,7 +257,7 @@ Il combattimento conta anche le statistiche dello scontro, che la grafica mostra
 
 Le tre zone del laboratorio: Cantine, Laboratorio e Fornace. Ogni zona ha 4 piani. `delPiano(piano)` dice a quale zona appartiene un piano e `posizioneNellaZona(piano)` dice se è il primo, il secondo, il terzo o il quarto piano della zona. Faccio questo conto in un posto solo, così le altre classi non ripetono la divisione.
 
-Ogni zona sa anche quanti punti esperienza dà uno scontro vinto: 40 nelle Cantine, 60 nel Laboratorio, 80 nella Fornace. Il valore è scritto accanto al nome della zona (`CANTINE(40)`), così aggiungendo una zona non dimentico di darle l'esperienza. All'inizio avevo messo 30/45/60 con una soglia di 100 per il livello attuale, ma con una prova automatica su 400 partite ho visto che nessuno superava il livello 3: il limite di 5 formule non entrava mai in gioco.
+Ogni zona sa anche quanti punti esperienza dà uno scontro vinto: 40 nelle Cantine, 60 nel Laboratorio, 80 nella Fornace. Il valore è scritto accanto alla zona, insieme al nome mostrato nel gioco e alle monete (`CANTINE("Cantine", 40, 10)`), così aggiungendo una zona non dimentico niente. Il nome lo restituisce `getNome()`, come per gli elementi: prima i nomi delle zone stavano nella grafica (`Aspetto`) e quelli degli elementi nel modello, e li ho messi tutti nello stesso posto. All'inizio avevo messo 30/45/60 con una soglia di 100 per il livello attuale, ma con una prova automatica su 400 partite ho visto che nessuno superava il livello 3: il limite di 5 formule non entrava mai in gioco.
 
 L'ultimo piano di ogni zona è quello del guardiano: `isPianoDelGuardiano(piano)` lo riconosce, così il generatore e la partita non ripetono il conto. Il guardiano vale il doppio dell'esperienza, e `esperienzaDelPiano(piano)` fa questo calcolo. Con questi numeri, vincendo tutti gli scontri, l'alchimista sale di livello dopo i piani 3, 5, 8 e 11. Partendo da tre formule, la terza volta che sale ne ha già cinque e deve dimenticarne una. I numeri restano provvisori.
 
@@ -359,7 +365,7 @@ Dice se la partita è vinta o persa, e in caso di sconfitta il piano e il luogo 
 
 ### `Aspetto`
 
-Raccoglie in un posto solo come la grafica mostra le cose del modello: i colori degli elementi, i nomi delle zone e del luogo in cui si trova l'alchimista (`luogoDi`, che restituisce la zona oppure "Camera del Sigillo"), il testo con livello ed esperienza (usato sia nello scontro sia tra i piani) , gli oggetti dell'inventario contati per copie (`contaCopie` e `testoInventario`, per esempio "Pozione di Vita x2", usati dal negozio e dallo scontro) e gli stili usati da più schermate. Le copie si contano con una `LinkedHashMap`, che tiene gli oggetti nell'ordine in cui sono stati presi. Prima colori e nomi erano dentro `SchermataCombattimento`; quando sono serviti anche altrove li ho spostati qui invece di copiarli. I nomi degli elementi ora stanno in `Elemento`.
+Raccoglie in un posto solo come la grafica mostra le cose del modello: i colori degli elementi, il nome del luogo in cui si trova l'alchimista (`luogoDi`, che restituisce il nome della zona oppure "Camera del Sigillo"), il testo con livello ed esperienza (usato sia nello scontro sia tra i piani) , gli oggetti dell'inventario contati per copie (`contaCopie` e `testoInventario`, per esempio "Pozione di Vita x2", usati dal negozio e dallo scontro) e gli stili usati da più schermate. Le copie si contano con una `LinkedHashMap`, che tiene gli oggetti nell'ordine in cui sono stati presi. Prima colori e nomi erano dentro `SchermataCombattimento`; quando sono serviti anche altrove li ho spostati qui invece di copiarli. I nomi degli elementi e delle zone ora stanno nel modello (`Elemento.getNome()`, `Zona.getNome()`). Gli stili comuni sono il titolo, il testo, il nome in grassetto e il bordo dei riquadri affiancati (formule e negozio): prima gli ultimi due erano copiati in due schermate.
 
 ### `SchermataCombattimento`
 
@@ -368,6 +374,8 @@ Mostra uno scontro: in cima il piano e la zona (con "Guardiano" nei piani dei gu
 Accanto al livello ci sono le monete. Se l'inventario non è vuoto, sotto le mosse c'è la riga "Inventario" con un pulsante per ogni tipo di oggetto e le sue copie, per esempio "Pozione di Vita x2" (la descrizione è nel `Tooltip`). Premendolo la schermata chiama `turnoConOggetto`; la riga si ricostruisce dopo ogni turno, perché le copie diminuiscono, e sparisce quando l'inventario è vuoto.
 
 Quando si preme un pulsante, la schermata passa la mossa a `turnoAlchimista` e poi rilegge tutto dal modello: vita, reagenti, registro e se l'elemento del nemico è stato scoperto. Finché non è scoperto il riquadro del nemico ha solo un bordo tratteggiato; dopo prende il colore del suo elemento (Zolfo giallo, Mercurio grigio, Sale azzurrino), e una piccola legenda spiega i colori.
+
+Il registro è una `ListView`. All'inizio le frasi lunghe (per esempio "Bartolomeo usa Polvere Cristallizzante: 20 danni a Divoratore di Cenere") uscivano dal riquadro e compariva una barra di scorrimento orizzontale. Per farle andare a capo uso una *cell factory*, cioè dico alla lista quale cella usare per disegnare ogni riga: `CellaCheVaACapo`, una piccola classe interna che estende `ListCell`. Attiva l'a capo (`setWrapText`) e ha larghezza preferita zero, così la cella non si allarga per far stare la frase e resta larga quanto la lista.
 
 Quando lo scontro finisce, al posto dei pulsanti delle mosse e degli oggetti compare un riepilogo: l'esito, le statistiche dello scontro e il pulsante "Continua". La schermata riceve dal navigatore due azioni: una parte appena lo scontro finisce (serve a cancellare il salvataggio se la partita è finita), l'altra quando si preme "Continua".
 
@@ -383,7 +391,7 @@ La schermata non contiene regole del gioco. Per fare una versione web o mobile b
 
 `RicettarioTest` controlla che il ricettario abbia 11 formule, che trovi una formula dal nome (e rifiuti un nome sconosciuto), che proponga sempre 2 formule diverse che l'alchimista non conosce, che possa riproporre una formula iniziale dimenticata e che la lista delle proposte non si possa modificare.
 
-`AzioniTest` controlla cosa fanno attacco base, colpo e Distillazione, e che non si possano creare strumenti o colpi con valori non validi. Controlla anche le descrizioni: devono contenere i numeri veri della mossa.
+`AzioniTest` controlla cosa fanno attacco base, colpo e Distillazione, e che non si possano creare strumenti o colpi con valori non validi. Un test controlla che i controlli su nome e costo di `AzioneConCosto` valgano anche per le altre sottoclassi (`Preparazione`, `ColpoInnato`, `Attesa`). Controlla anche le descrizioni: devono contenere i numeri veri della mossa.
 
 `EffettiTest` controlla ogni effetto da solo: quanto toglie il Veleno e quando sparisce, che la Corazza dimezzi i colpi ma non il Veleno, che il Catalizzatore valga per un solo colpo e si perda se non viene usato, che la Pietrificazione blocchi solo fino a fine turno, che lo stesso effetto non si sommi e che la lista degli effetti non si possa modificare da fuori. Controlla anche `ColpoConEffetto` (ogni bersaglio riceve un effetto nuovo, nessun effetto su un bersaglio già sconfitto) e `Preparazione` (l'effetto va a chi la usa). Controlla infine che le loro descrizioni comprendano quella dell'effetto.
 
@@ -395,7 +403,7 @@ La schermata non contiene regole del gioco. Per fare una versione web o mobile b
 
 `CombattimentoTest` controlla un turno completo con i messaggi del registro, le statistiche dello scontro, il vantaggio di elemento durante lo scontro, la vittoria (il nemico sconfitto non contrattacca), la sconfitta, che a fine turno solo il nemico recuperi reagenti, il limite di 2 Distillazioni per scontro (e che riparta da zero nello scontro dopo), quando si scopre l'elemento del nemico (dopo la sua prima mossa, mai se muore prima di muovere) e i casi vietati: giocare dopo la fine, usare una mossa sconosciuta o una mossa che non si può pagare. Controlla anche gli effetti dentro lo scontro: il nemico pietrificato salta il turno, il Veleno conta tra i danni inflitti e può vincere lo scontro, se l'alchimista cade il Veleno non agisce più (né quando lo sconfigge il nemico, né quando cade per un effetto di fine turno), la Corazza protegge già dalla risposta del nemico e il Catalizzatore raddoppia il colpo del turno dopo. Il nemico di prova ha una sola mossa, così so sempre cosa farà. Le formule che non sono tra le tre iniziali, l'alchimista del test le impara prima dal ricettario. Per gli oggetti controlla che bere una pozione occupi il turno (il nemico risponde, la pozione sparisce, il registro scrive quanta vita o quanti reagenti si recuperano) e che non si possa usare un oggetto che non si ha, né a scontro finito.
 
-`ZonaTest` controlla a quale zona appartengono i piani, la posizione dentro la zona, quali sono i piani dei guardiani con la loro esperienza e le loro monete doppie, che i piani fuori dalle zone vengano rifiutati e che la Camera del Sigillo sia il piano 13.
+`ZonaTest` controlla i nomi delle zone, a quale zona appartengono i piani, la posizione dentro la zona, quali sono i piani dei guardiani con la loro esperienza e le loro monete doppie, che i piani fuori dalle zone vengano rifiutati e che la Camera del Sigillo sia il piano 13.
 
 `GeneratoreNemiciPerZonaTest` prova 20 semi diversi e controlla ogni volta che nei primi tre piani di ogni zona escano tutti e tre i principi. Controlla anche che ogni volta nasca un nemico nuovo con la vita piena, che i nemici comuni della Fornace abbiano più vita di quelli delle Cantine, che due generatori con lo stesso seme propongano gli stessi nemici in tutti i piani che nei piani 4, 8 e 12 ci siano i tre guardiani e nel 13 l'Ouroboros, e che i piani che non esistono (0 e 14) vengano rifiutati. Un test ricrea l'errore dei guardiani: fa scegliere a un nemico dieci mosse, così il `Random` va avanti, e controlla che i guardiani e l'Ouroboros abbiano comunque lo stesso elemento di un generatore nuovo con lo stesso seme.
 

@@ -43,12 +43,12 @@ public class SchermataTraPiani {
         if (salitoDiLivello) {
             Label livelloNuovo = new Label("Livello " + alchimista.getLivello()
                     + " raggiunto: vita e reagenti massimi aumentano.");
-            livelloNuovo.setStyle(Aspetto.STILE_TESTO + " -fx-font-weight: bold;");
+            livelloNuovo.setStyle(Aspetto.STILE_NOME);
             radice.getChildren().add(livelloNuovo);
         }
         for (Reliquia reliquia : reliquieNuove) {
             Label nome = new Label("Reliquia ottenuta: " + reliquia.getNome());
-            nome.setStyle(Aspetto.STILE_TESTO + " -fx-font-weight: bold;");
+            nome.setStyle(Aspetto.STILE_NOME);
             Label descrizione = new Label(reliquia.getDescrizione());
             descrizione.setStyle(Aspetto.STILE_TESTO);
             radice.getChildren().addAll(nome, descrizione);
@@ -101,7 +101,7 @@ public class SchermataTraPiani {
             return "Le tre reliquie aprono la porta della " + Aspetto.CAMERA_DEL_SIGILLO
                     + ". Dentro ti aspetta l'ultimo nemico.";
         }
-        String zonaAttuale = Aspetto.nomeDi(Zona.delPiano(piano));
+        String zonaAttuale = Zona.delPiano(piano).getNome();
         if (Zona.posizioneNellaZona(piano) == 0) {
             return "Entri in una nuova zona: " + zonaAttuale;
         }

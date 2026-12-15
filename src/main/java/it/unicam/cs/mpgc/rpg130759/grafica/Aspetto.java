@@ -4,7 +4,6 @@ import it.unicam.cs.mpgc.rpg130759.modello.Alchimista;
 import it.unicam.cs.mpgc.rpg130759.modello.Elemento;
 import it.unicam.cs.mpgc.rpg130759.modello.Oggetto;
 import it.unicam.cs.mpgc.rpg130759.modello.Partita;
-import it.unicam.cs.mpgc.rpg130759.modello.Zona;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -20,6 +19,10 @@ final class Aspetto {
     static final int SPAZIO = 12;
     static final String STILE_TITOLO = "-fx-font-size: 28px; -fx-font-weight: bold;";
     static final String STILE_TESTO = "-fx-font-size: 16px;";
+    /** Un nome in grassetto, come quello dell'alchimista o in cima a un riquadro. */
+    static final String STILE_NOME = "-fx-font-size: 16px; -fx-font-weight: bold;";
+    /** Il bordo dei riquadri affiancati, come quelli delle formule e del negozio. */
+    static final String STILE_RIQUADRO = "-fx-border-color: #888888; -fx-border-radius: 8; -fx-padding: 12;";
     static final String CAMERA_DEL_SIGILLO = "Camera del Sigillo";
 
     private Aspetto() {
@@ -76,14 +79,6 @@ final class Aspetto {
      * Dove si trova l'alchimista: il nome della zona, oppure la Camera del Sigillo.
      */
     static String luogoDi(Partita partita) {
-        return partita.isNellaCameraDelSigillo() ? CAMERA_DEL_SIGILLO : nomeDi(partita.getZona());
-    }
-
-    static String nomeDi(Zona zona) {
-        return switch (zona) {
-            case CANTINE -> "Cantine";
-            case LABORATORIO -> "Laboratorio";
-            case FORNACE -> "Fornace";
-        };
+        return partita.isNellaCameraDelSigillo() ? CAMERA_DEL_SIGILLO : partita.getZona().getNome();
     }
 }

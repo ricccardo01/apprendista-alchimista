@@ -20,6 +20,13 @@ class ZonaTest {
     }
 
     @Test
+    void ogniZonaHaIlSuoNome() {
+        assertEquals("Cantine", Zona.CANTINE.getNome());
+        assertEquals("Laboratorio", Zona.LABORATORIO.getNome());
+        assertEquals("Fornace", Zona.FORNACE.getNome());
+    }
+
+    @Test
     void laPosizioneRiparteDaZeroInOgniZona() {
         assertEquals(0, Zona.posizioneNellaZona(1));
         assertEquals(3, Zona.posizioneNellaZona(4));

@@ -21,9 +21,6 @@ import java.util.Objects;
  */
 public class SchermataNuovaFormula {
     private static final int LARGHEZZA_RIQUADRO = 280;
-    private static final String STILE_RIQUADRO =
-            "-fx-border-color: #888888; -fx-border-radius: 8; -fx-padding: 12;";
-    private static final String STILE_NOME = "-fx-font-size: 16px; -fx-font-weight: bold;";
 
     private final Partita partita;
     private final Runnable alTermine;
@@ -119,14 +116,14 @@ public class SchermataNuovaFormula {
 
     private static VBox creaRiquadro(Azione formula, Button pulsante) {
         Label nome = new Label(formula.getNome());
-        nome.setStyle(STILE_NOME);
+        nome.setStyle(Aspetto.STILE_NOME);
         Label costo = new Label("Costo: " + formula.getCosto() + " reagenti");
         Label descrizione = new Label(formula.getDescrizione());
         descrizione.setWrapText(true);
         VBox riquadro = new VBox(Aspetto.SPAZIO / 2, nome, costo, descrizione, pulsante);
         riquadro.setAlignment(Pos.TOP_CENTER);
         riquadro.setPrefWidth(LARGHEZZA_RIQUADRO);
-        riquadro.setStyle(STILE_RIQUADRO);
+        riquadro.setStyle(Aspetto.STILE_RIQUADRO);
         return riquadro;
     }
 

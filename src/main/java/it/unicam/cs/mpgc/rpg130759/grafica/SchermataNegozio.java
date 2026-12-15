@@ -23,9 +23,6 @@ import java.util.Objects;
  */
 public class SchermataNegozio {
     private static final int LARGHEZZA_RIQUADRO = 240;
-    private static final String STILE_RIQUADRO =
-            "-fx-border-color: #888888; -fx-border-radius: 8; -fx-padding: 12;";
-    private static final String STILE_NOME = "-fx-font-size: 16px; -fx-font-weight: bold;";
 
     private final Partita partita;
     private final VBox radice = new VBox(Aspetto.SPAZIO);
@@ -114,14 +111,14 @@ public class SchermataNegozio {
 
     private static VBox creaRiquadro(String nome, int prezzo, String descrizione, Button pulsante) {
         Label etichettaNome = new Label(nome);
-        etichettaNome.setStyle(STILE_NOME);
+        etichettaNome.setStyle(Aspetto.STILE_NOME);
         Label etichettaPrezzo = new Label("Prezzo: " + prezzo + " monete");
         Label etichettaDescrizione = new Label(descrizione);
         etichettaDescrizione.setWrapText(true);
         VBox riquadro = new VBox(Aspetto.SPAZIO / 2, etichettaNome, etichettaPrezzo, etichettaDescrizione, pulsante);
         riquadro.setAlignment(Pos.TOP_CENTER);
         riquadro.setPrefWidth(LARGHEZZA_RIQUADRO);
-        riquadro.setStyle(STILE_RIQUADRO);
+        riquadro.setStyle(Aspetto.STILE_RIQUADRO);
         return riquadro;
     }
 }

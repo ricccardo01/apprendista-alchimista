@@ -7,9 +7,7 @@ import java.util.Objects;
  * La usano le fiale dell'alchimista e gli attacchi dei nemici: le mosse che
  * cambiano solo nei numeri sono oggetti diversi di questa classe.
  */
-public class Colpo implements Azione {
-    private final String nome;
-    private final int costo;
+public class Colpo extends AzioneConCosto {
     private final int danno;
     private final Elemento elemento;
 
@@ -20,26 +18,12 @@ public class Colpo implements Azione {
      * @param elemento l'elemento del colpo
      */
     public Colpo(String nome, int costo, int danno, Elemento elemento) {
-        this.nome = Objects.requireNonNull(nome, "Il nome è obbligatorio");
+        super(nome, costo);
         this.elemento = Objects.requireNonNull(elemento, "L'elemento è obbligatorio");
-        if (costo < 0) {
-            throw new IllegalArgumentException("Il costo non può essere negativo");
-        }
         if (danno <= 0) {
             throw new IllegalArgumentException("Il danno deve essere positivo");
         }
-        this.costo = costo;
         this.danno = danno;
-    }
-
-    @Override
-    public String getNome() {
-        return nome;
-    }
-
-    @Override
-    public int getCosto() {
-        return costo;
     }
 
     @Override

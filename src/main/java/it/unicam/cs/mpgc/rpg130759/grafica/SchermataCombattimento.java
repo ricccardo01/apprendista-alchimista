@@ -15,6 +15,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.Tooltip;
@@ -38,7 +39,6 @@ import java.util.Optional;
  * A scontro finito compare il pulsante per andare avanti.
  */
 public class SchermataCombattimento {
-    private static final int SPAZIO = Aspetto.SPAZIO;
     private static final int LARGHEZZA_REGISTRO = 320;
     private static final int LARGHEZZA_BARRA = 300;
     private static final String STILE_NEMICO_NASCOSTO =
@@ -47,7 +47,7 @@ public class SchermataCombattimento {
     private final Combattimento combattimento;
     private final Runnable allaFine;
     private final BorderPane radice = new BorderPane();
-    private final VBox riquadroNemico = new VBox(SPAZIO / 2);
+    private final VBox riquadroNemico = new VBox(Aspetto.SPAZIO / 2);
     private final ProgressBar vitaNemico = new ProgressBar();
     private final Label datiNemico = new Label();
     private final Label elementoNemico = new Label();
@@ -55,9 +55,9 @@ public class SchermataCombattimento {
     private final Label datiAlchimista = new Label();
     private final ListView<String> registro = new ListView<>();
     private final Map<Azione, Button> pulsanti = new LinkedHashMap<>();
-    private final FlowPane rigaMosse = new FlowPane(SPAZIO, SPAZIO);
-    private final FlowPane rigaOggetti = new FlowPane(SPAZIO, SPAZIO);
-    private final VBox riepilogo = new VBox(SPAZIO / 2);
+    private final FlowPane rigaMosse = new FlowPane(Aspetto.SPAZIO, Aspetto.SPAZIO);
+    private final FlowPane rigaOggetti = new FlowPane(Aspetto.SPAZIO, Aspetto.SPAZIO);
+    private final VBox riepilogo = new VBox(Aspetto.SPAZIO / 2);
     private final Label esito = new Label();
     private final Label statistiche = new Label();
     private final Button continua = new Button("Continua");
@@ -76,9 +76,9 @@ public class SchermataCombattimento {
         this.allaFine = Objects.requireNonNull(allaFine);
         Objects.requireNonNull(alTermine);
         continua.setOnAction(evento -> alTermine.run());
-        radice.setPadding(new Insets(SPAZIO));
+        radice.setPadding(new Insets(Aspetto.SPAZIO));
         Label etichettaTitolo = new Label(Objects.requireNonNull(titolo));
-        etichettaTitolo.setStyle(Aspetto.STILE_TESTO + " -fx-font-weight: bold;");
+        etichettaTitolo.setStyle(Aspetto.STILE_NOME);
         radice.setTop(etichettaTitolo);
         radice.setCenter(creaCentro());
         radice.setRight(creaRegistro());
@@ -100,22 +100,23 @@ public class SchermataCombattimento {
         vitaNemico.setPrefWidth(LARGHEZZA_BARRA);
         riquadroNemico.getChildren().addAll(nomeNemico, elementoNemico, vitaNemico, datiNemico);
         riquadroNemico.setAlignment(Pos.CENTER);
-        riquadroNemico.setPadding(new Insets(SPAZIO * 2));
+        riquadroNemico.setPadding(new Insets(Aspetto.SPAZIO * 2));
 
         Alchimista alchimista = combattimento.getAlchimista();
         Label nomeAlchimista = new Label(alchimista.getNome());
-        nomeAlchimista.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+        nomeAlchimista.setStyle(Aspetto.STILE_NOME);
         Label livello = new Label(Aspetto.testoLivello(alchimista) + "   Monete " + alchimista.getMonete());
         vitaAlchimista.setPrefWidth(LARGHEZZA_BARRA);
-        VBox riquadroAlchimista = new VBox(SPAZIO / 2, nomeAlchimista, livello, vitaAlchimista, datiAlchimista);
+        VBox riquadroAlchimista = new VBox(Aspetto.SPAZIO / 2,
+                nomeAlchimista, livello, vitaAlchimista, datiAlchimista);
         if (!alchimista.getReliquie().isEmpty()) {
             riquadroAlchimista.getChildren().add(creaReliquie(alchimista));
         }
         riquadroAlchimista.setAlignment(Pos.CENTER);
 
-        VBox centro = new VBox(SPAZIO * 2, riquadroNemico, creaLegenda(), riquadroAlchimista);
+        VBox centro = new VBox(Aspetto.SPAZIO * 2, riquadroNemico, creaLegenda(), riquadroAlchimista);
         centro.setAlignment(Pos.CENTER);
-        centro.setPadding(new Insets(0, SPAZIO, 0, 0));
+        centro.setPadding(new Insets(0, Aspetto.SPAZIO, 0, 0));
         return centro;
     }
 
@@ -124,7 +125,7 @@ public class SchermataCombattimento {
      * così quando l'elemento del nemico viene scoperto lo riconosce.
      */
     private HBox creaLegenda() {
-        HBox legenda = new HBox(SPAZIO);
+        HBox legenda = new HBox(Aspetto.SPAZIO);
         legenda.setAlignment(Pos.CENTER);
         for (Elemento elemento : List.of(Elemento.ZOLFO, Elemento.MERCURIO, Elemento.SALE)) {
             Label voce = new Label(elemento.getNome());
@@ -150,10 +151,33 @@ public class SchermataCombattimento {
         return reliquie;
     }
 
+    /**
+     * Il registro usa celle che vanno a capo, così le frasi lunghe restano
+     * dentro il riquadro invece di uscire di lato.
+     */
     private ListView<String> creaRegistro() {
         registro.setPrefWidth(LARGHEZZA_REGISTRO);
         registro.setFocusTraversable(false);
+        registro.setCellFactory(lista -> new CellaCheVaACapo());
         return registro;
+    }
+
+    /**
+     * Una riga del registro. La larghezza preferita a zero impedisce alla cella
+     * di allargarsi per far stare la frase: la cella resta larga quanto la lista
+     * e il testo va a capo.
+     */
+    private static class CellaCheVaACapo extends ListCell<String> {
+        CellaCheVaACapo() {
+            setWrapText(true);
+            setPrefWidth(0);
+        }
+
+        @Override
+        protected void updateItem(String frase, boolean vuota) {
+            super.updateItem(frase, vuota);
+            setText(vuota ? null : frase);
+        }
     }
 
     /**
@@ -175,11 +199,11 @@ public class SchermataCombattimento {
         riepilogo.setAlignment(Pos.CENTER);
 
         rigaOggetti.setAlignment(Pos.CENTER);
-        rigaOggetti.setPadding(new Insets(SPAZIO / 2, 0, 0, 0));
+        rigaOggetti.setPadding(new Insets(Aspetto.SPAZIO / 2, 0, 0, 0));
 
         VBox fondo = new VBox(rigaMosse, rigaOggetti, riepilogo);
         fondo.setAlignment(Pos.CENTER);
-        fondo.setPadding(new Insets(SPAZIO, 0, 0, 0));
+        fondo.setPadding(new Insets(Aspetto.SPAZIO, 0, 0, 0));
         return fondo;
     }
 

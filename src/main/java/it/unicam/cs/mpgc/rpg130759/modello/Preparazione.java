@@ -7,9 +7,7 @@ import java.util.function.Supplier;
  * Una mossa che non tocca il bersaglio: chi la usa si applica un effetto da solo,
  * per esempio una protezione o un potenziamento.
  */
-public class Preparazione implements Azione {
-    private final String nome;
-    private final int costo;
+public class Preparazione extends AzioneConCosto {
     private final Supplier<Effetto> creaEffetto;
 
     /**
@@ -18,22 +16,8 @@ public class Preparazione implements Azione {
      * @param creaEffetto crea l'effetto da applicare a chi usa la mossa
      */
     public Preparazione(String nome, int costo, Supplier<Effetto> creaEffetto) {
-        this.nome = Objects.requireNonNull(nome, "Il nome è obbligatorio");
+        super(nome, costo);
         this.creaEffetto = Objects.requireNonNull(creaEffetto, "L'effetto è obbligatorio");
-        if (costo < 0) {
-            throw new IllegalArgumentException("Il costo non può essere negativo");
-        }
-        this.costo = costo;
-    }
-
-    @Override
-    public String getNome() {
-        return nome;
-    }
-
-    @Override
-    public int getCosto() {
-        return costo;
     }
 
     /**

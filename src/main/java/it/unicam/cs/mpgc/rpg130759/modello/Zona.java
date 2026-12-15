@@ -7,7 +7,7 @@ package it.unicam.cs.mpgc.rpg130759.modello;
  * L'ultimo piano di ogni zona è custodito da un guardiano, che vale il doppio.
  */
 public enum Zona {
-    CANTINE(40, 10), LABORATORIO(60, 15), FORNACE(80, 20);
+    CANTINE("Cantine", 40, 10), LABORATORIO("Laboratorio", 60, 15), FORNACE("Fornace", 80, 20);
 
     /** Quanti piani ha ogni zona. */
     public static final int PIANI_PER_ZONA = 4;
@@ -23,12 +23,21 @@ public enum Zona {
 
     private static final int MOLTIPLICATORE_GUARDIANO = 2;
 
+    private final String nome;
     private final int esperienzaPerScontro;
     private final int monetePerScontro;
 
-    Zona(int esperienzaPerScontro, int monetePerScontro) {
+    Zona(String nome, int esperienzaPerScontro, int monetePerScontro) {
+        this.nome = nome;
         this.esperienzaPerScontro = esperienzaPerScontro;
         this.monetePerScontro = monetePerScontro;
+    }
+
+    /**
+     * @return il nome mostrato nel gioco
+     */
+    public String getNome() {
+        return nome;
     }
 
     /**

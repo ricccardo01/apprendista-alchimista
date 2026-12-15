@@ -1,29 +1,16 @@
 package it.unicam.cs.mpgc.rpg130759.modello;
 
-import java.util.Objects;
-
 /**
- * Una mossa che non fa niente: chi la usa resta fermo per un turno.
+ * Una mossa che non fa niente e non costa niente: chi la usa resta fermo per un turno.
  * Serve ai nemici che hanno bisogno di pause, come il Golem di Piombo.
  */
-public class Attesa implements Azione {
-    private final String nome;
+public class Attesa extends AzioneConCosto {
 
     /**
      * @param nome il nome della mossa, per esempio "Riposo"
      */
     public Attesa(String nome) {
-        this.nome = Objects.requireNonNull(nome, "Il nome è obbligatorio");
-    }
-
-    @Override
-    public String getNome() {
-        return nome;
-    }
-
-    @Override
-    public int getCosto() {
-        return 0;
+        super(nome, 0);
     }
 
     @Override
