@@ -100,7 +100,7 @@ class PartitaTest {
     }
 
     @Test
-    void scendendoSiRecuperaIl30PerCentoDellaVitaEMetaDeiReagenti() {
+    void scendendoSiRecuperaIl35PerCentoDellaVitaEMetaDeiReagenti() {
         Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42));
         Combattimento primoScontro = partita.getCombattimento();
         alchimista.subisciDanno(50);
@@ -110,7 +110,7 @@ class PartitaTest {
         partita.passaAlPianoSuccessivo();
 
         assertEquals(2, partita.getPiano());
-        assertEquals(80, alchimista.getVita());
+        assertEquals(85, alchimista.getVita());
         assertEquals(15, alchimista.getReagenti());
         assertNotSame(primoScontro, partita.getCombattimento());
     }

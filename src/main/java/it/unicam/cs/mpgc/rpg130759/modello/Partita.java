@@ -12,7 +12,7 @@ import java.util.Objects;
  * È la classe con cui parla la grafica.
  */
 public class Partita {
-    private static final double RECUPERO_VITA_TRA_PIANI = 0.3;
+    private static final double RECUPERO_VITA_TRA_PIANI = 0.35;
     private static final double RECUPERO_REAGENTI_TRA_PIANI = 0.5;
 
     private final Alchimista alchimista;
@@ -123,7 +123,7 @@ public class Partita {
     /**
      * Scende al piano successivo: l'alchimista guadagna l'esperienza e le monete dello scontro vinto
      * e la reliquia del nemico, se ne lasciava una, perde gli effetti dello scontro,
-     * ritrova il Cuore di Piombo pronto, recupera il 30% della vita massima e metà
+     * ritrova il Cuore di Piombo pronto, recupera il 35% della vita massima e metà
      * dei reagenti massimi, poi inizia lo scontro con il nuovo nemico.
      * Se l'alchimista è salito di livello prepara le formule da proporgli;
      * le proposte non scelte prima di scendere ancora vanno perse.
