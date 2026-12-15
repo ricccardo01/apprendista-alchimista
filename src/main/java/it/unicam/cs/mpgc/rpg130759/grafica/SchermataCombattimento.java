@@ -15,9 +15,8 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
@@ -53,7 +52,7 @@ public class SchermataCombattimento {
     private final Label elementoNemico = new Label();
     private final ProgressBar vitaAlchimista = new ProgressBar();
     private final Label datiAlchimista = new Label();
-    private final ListView<String> registro = new ListView<>();
+    private final TextArea registro = new TextArea();
     private final Map<Azione, Button> pulsanti = new LinkedHashMap<>();
     private final FlowPane rigaMosse = new FlowPane(Aspetto.SPAZIO, Aspetto.SPAZIO);
     private final FlowPane rigaOggetti = new FlowPane(Aspetto.SPAZIO, Aspetto.SPAZIO);
@@ -152,32 +151,15 @@ public class SchermataCombattimento {
     }
 
     /**
-     * Il registro usa celle che vanno a capo, così le frasi lunghe restano
-     * dentro il riquadro invece di uscire di lato.
+     * Il registro è una casella di testo che il giocatore non può modificare.
+     * Le frasi lunghe vanno a capo invece di uscire dal riquadro.
      */
-    private ListView<String> creaRegistro() {
+    private TextArea creaRegistro() {
         registro.setPrefWidth(LARGHEZZA_REGISTRO);
+        registro.setEditable(false);
+        registro.setWrapText(true);
         registro.setFocusTraversable(false);
-        registro.setCellFactory(lista -> new CellaCheVaACapo());
         return registro;
-    }
-
-    /**
-     * Una riga del registro. La larghezza preferita a zero impedisce alla cella
-     * di allargarsi per far stare la frase: la cella resta larga quanto la lista
-     * e il testo va a capo.
-     */
-    private static class CellaCheVaACapo extends ListCell<String> {
-        CellaCheVaACapo() {
-            setWrapText(true);
-            setPrefWidth(0);
-        }
-
-        @Override
-        protected void updateItem(String frase, boolean vuota) {
-            super.updateItem(frase, vuota);
-            setText(vuota ? null : frase);
-        }
     }
 
     /**
@@ -249,8 +231,10 @@ public class SchermataCombattimento {
         mostraDati(alchimista, vitaAlchimista, datiAlchimista);
         mostraElementoNemico();
 
-        registro.getItems().setAll(combattimento.getRegistro());
-        registro.scrollTo(registro.getItems().size() - 1);
+        // Una riga vuota tra un messaggio e l'altro. appendText, a differenza di setText,
+        // fa scorrere la casella fino in fondo, così si vede sempre l'ultimo messaggio.
+        registro.clear();
+        registro.appendText(String.join("\n\n", combattimento.getRegistro()));
 
         for (Map.Entry<Azione, Button> voce : pulsanti.entrySet()) {
             voce.getValue().setText(testoDi(voce.getKey()));
