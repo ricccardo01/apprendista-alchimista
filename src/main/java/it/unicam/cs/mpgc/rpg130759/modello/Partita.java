@@ -9,7 +9,8 @@ import java.util.Objects;
  * battendo il nemico che la custodisce vince la partita. Tra un piano e l'altro guadagna esperienza
  * e monete, recupera parte della vita e metà dei reagenti e, se sale di livello, può imparare
  * una delle formule proposte dal ricettario. Dopo ogni guardiano incontra il mercante.
- * È la classe con cui parla la grafica.
+ * È il punto di partenza per chi mostra il gioco, come la grafica: da qui si arriva
+ * anche allo scontro in corso e all'alchimista.
  */
 public class Partita {
     private static final double RECUPERO_VITA_TRA_PIANI = 0.35;
@@ -123,7 +124,7 @@ public class Partita {
     /**
      * Scende al piano successivo: l'alchimista guadagna l'esperienza e le monete dello scontro vinto
      * e la reliquia del nemico, se ne lasciava una, perde gli effetti dello scontro,
-     * ritrova il Cuore di Piombo pronto, recupera il 35% della vita massima e metà
+     * ritrova il Cuore di Piombo pronto, recupera una parte della vita massima e metà
      * dei reagenti massimi, poi inizia lo scontro con il nuovo nemico.
      * Se l'alchimista è salito di livello prepara le formule da proporgli;
      * le proposte non scelte prima di scendere ancora vanno perse.

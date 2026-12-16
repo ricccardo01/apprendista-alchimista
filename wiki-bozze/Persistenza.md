@@ -73,7 +73,7 @@ Non salvo nemmeno la vita massima e i reagenti massimi: dipendono solo dal livel
 
 Anche delle reliquie salvo solo il nome, e al caricamento `Reliquia.trova(nome)` le ritrova. Potevo ricavarle dal piano (chi è al piano 5 o oltre ha battuto il Golem), ma sarebbe stata una regola nascosta che smette di funzionare appena una reliquia si ottiene in un altro modo. Non salvo se il Cuore di Piombo è già stato usato: si salva solo tra un piano e l'altro, quando il Cuore è sempre pronto.
 
-Lo stesso vale per gli oggetti: salvo i nomi, e al caricamento il mercante li ritrova con `trova(nome)`, e poi lo stesso mercante viene passato alla partita. Due pozioni uguali compaiono due volte. Un file con più di 3 oggetti vale come rovinato, perché nell'inventario non ci starebbero.
+Lo stesso vale per gli oggetti: salvo i nomi, e al caricamento il mercante li ritrova con `trovaOggetto(nome)`, e poi lo stesso mercante viene passato alla partita. Due pozioni uguali compaiono due volte. Un file con più di 3 oggetti vale come rovinato, perché nell'inventario non ci starebbero.
 
 Anche dello strumento salvo il nome. Se è il Pestello di Legno, l'alchimista ricreato lo ha già in mano; altrimenti il mercante lo ritrova con `trovaStrumento(nome)` e l'alchimista lo impugna. Uno strumento che il mercante non conosce rende il salvataggio rovinato.
 

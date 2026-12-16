@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 class OggettiTest {
     private final Alchimista alchimista = new Alchimista("Alchimista");
     private final Mercante mercante = new Mercante(1);
-    private final Oggetto pozioneDiVita = mercante.trova("Pozione di Vita");
-    private final Oggetto pozioneDiReagenti = mercante.trova("Pozione di Reagenti");
+    private final Oggetto pozioneDiVita = mercante.trovaOggetto("Pozione di Vita");
+    private final Oggetto pozioneDiReagenti = mercante.trovaOggetto("Pozione di Reagenti");
 
     @Test
     void laPozioneDiVitaCuraSenzaSuperareIlMassimo() {
@@ -120,6 +120,6 @@ class OggettiTest {
         Oggetto estranea = new Pozione("Pozione di Vita", 1, 30, 0);
 
         assertThrows(IllegalArgumentException.class, () -> mercante.vendi(estranea, alchimista));
-        assertThrows(IllegalArgumentException.class, () -> mercante.trova("Pozione inventata"));
+        assertThrows(IllegalArgumentException.class, () -> mercante.trovaOggetto("Pozione inventata"));
     }
 }

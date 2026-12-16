@@ -13,7 +13,6 @@ import java.util.Random;
  * I suoi colpi hanno sempre il suo elemento del momento.
  * Sceglie le mosse a caso, tra quelle che può pagare.
  * Quando viene sconfitta lascia l'Ampolla della Chimera.
- * I numeri sono provvisori e si sistemano nel bilanciamento.
  */
 public class ChimeraDellAlambicco extends Nemico {
     private static final int VITA = 95;

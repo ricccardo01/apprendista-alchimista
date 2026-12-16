@@ -223,7 +223,7 @@ public class SchermataCombattimento {
 
     /**
      * Rilegge dal modello vita, reagenti, registro e inventario e attiva solo
-     * le mosse che l'alchimista può pagare.
+     * le mosse che l'alchimista può usare.
      */
     private void aggiorna() {
         Alchimista alchimista = combattimento.getAlchimista();

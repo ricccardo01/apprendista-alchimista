@@ -171,8 +171,8 @@ class SalvataggioJsonTest {
         Alchimista alchimista = new Alchimista("Mira");
         alchimista.aggiungiMonete(35);
         Partita partita = new Partita(alchimista, new GeneratoreNemiciPerZona(42), ricettario, new Mercante(42), 5);
-        Oggetto vita = partita.getMercante().trova("Pozione di Vita");
-        Oggetto reagenti = partita.getMercante().trova("Pozione di Reagenti");
+        Oggetto vita = partita.getMercante().trovaOggetto("Pozione di Vita");
+        Oggetto reagenti = partita.getMercante().trovaOggetto("Pozione di Reagenti");
         alchimista.aggiungiOggetto(vita);
         alchimista.aggiungiOggetto(vita);
         alchimista.aggiungiOggetto(reagenti);

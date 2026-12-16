@@ -11,7 +11,6 @@ import java.util.Random;
  * cambia elemento e i suoi colpi diventano più forti. Le mosse restano le stesse,
  * ma colpiscono sempre con l'elemento del momento; le sceglie a caso, tra quelle che può pagare.
  * Quando viene sconfitto lascia il Monocolo del Maestro.
- * I numeri sono provvisori e si sistemano nel bilanciamento.
  */
 public class MaestroCaduto extends Nemico {
     private static final int VITA = 80;

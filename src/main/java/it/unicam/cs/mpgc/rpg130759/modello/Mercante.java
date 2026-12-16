@@ -15,7 +15,6 @@ import java.util.Random;
  * così in una partita ogni strumento compare una volta sola.
  * Sa cosa vende e a che prezzo, e fa rispettare le regole dell'acquisto.
  * Per vendere un oggetto o uno strumento nuovo basta aggiungerlo all'offerta o al catalogo.
- * I numeri degli strumenti sono provvisori e si sistemano nel bilanciamento.
  */
 public class Mercante {
     private static final int STRUMENTI_PER_VISITA = 2;
@@ -145,7 +144,7 @@ public class Mercante {
      * @return l'oggetto con quel nome
      * @throws IllegalArgumentException se il mercante non vende nessun oggetto con quel nome
      */
-    public Oggetto trova(String nome) {
+    public Oggetto trovaOggetto(String nome) {
         for (Oggetto oggetto : offerta) {
             if (oggetto.getNome().equals(nome)) {
                 return oggetto;

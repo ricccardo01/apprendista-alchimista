@@ -217,7 +217,7 @@ class PartitaTest {
         Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42), 4);
         vinciLoScontro(partita);
         partita.passaAlPianoSuccessivo();
-        Oggetto pozione = partita.getMercante().trova("Pozione di Reagenti");
+        Oggetto pozione = partita.getMercante().trovaOggetto("Pozione di Reagenti");
 
         partita.compra(pozione);
 
@@ -229,7 +229,7 @@ class PartitaTest {
     void ilMercanteSeNeVaQuandoIniziaLoScontro() {
         alchimista.aggiungiMonete(100);
         Partita partita = new Partita(alchimista, new GeneratoreDiProva(1000, 1), ricettario, new Mercante(42), 5);
-        Oggetto pozione = partita.getMercante().trova("Pozione di Vita");
+        Oggetto pozione = partita.getMercante().trovaOggetto("Pozione di Vita");
         assertTrue(partita.isMercantePresente());
 
         partita.getCombattimento().turnoAlchimista(alchimista.getAzioni().get(0));
@@ -242,7 +242,7 @@ class PartitaTest {
     void lontanoDalMercanteNonSiCompra() {
         alchimista.aggiungiMonete(100);
         Partita partita = new Partita(alchimista, nemiciDeboli, ricettario, new Mercante(42), 2);
-        Oggetto pozione = partita.getMercante().trova("Pozione di Vita");
+        Oggetto pozione = partita.getMercante().trovaOggetto("Pozione di Vita");
 
         assertThrows(IllegalStateException.class, () -> partita.compra(pozione));
     }

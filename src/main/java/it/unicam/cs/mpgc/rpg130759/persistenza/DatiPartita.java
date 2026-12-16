@@ -91,7 +91,7 @@ record DatiPartita(String nome, int livello, int esperienza, int vita, int reage
             alchimista.impugna(mercante.trovaStrumento(strumento));
         }
         for (String nomeOggetto : oggetti) {
-            alchimista.aggiungiOggetto(mercante.trova(nomeOggetto));
+            alchimista.aggiungiOggetto(mercante.trovaOggetto(nomeOggetto));
         }
         return new Partita(alchimista, new GeneratoreNemiciPerZona(seme), ricettario, mercante, piano);
     }

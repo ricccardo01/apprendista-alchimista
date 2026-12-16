@@ -82,14 +82,15 @@ public class Combattimento {
     }
 
     /**
-     * @return i punti vita tolti al nemico dall'alchimista
+     * @return i punti vita tolti al nemico dall'alchimista, anche con gli effetti come il veleno
      */
     public int getDannoInflitto() {
         return dannoInflitto;
     }
 
     /**
-     * @return i punti vita tolti all'alchimista dal nemico
+     * @return i punti vita persi dall'alchimista durante lo scontro: quelli tolti dal nemico
+     *         e quelli spesi con le sue mosse, come il rinculo o la Trasmutazione
      */
     public int getDannoSubito() {
         return dannoSubito;

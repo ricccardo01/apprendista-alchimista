@@ -10,7 +10,6 @@ import java.util.Optional;
  * fa quella che toccava. Quando viene sconfitto lascia il Cuore di Piombo.
  * La classe è {@code final} perché il costruttore legge le mosse con {@link #getAzioni()}:
  * una sottoclasse che lo riscrivesse lo vedrebbe eseguire prima di essere costruita.
- * I numeri sono provvisori e si sistemano nel bilanciamento.
  */
 public final class GolemDiPiombo extends Nemico {
     private static final int VITA = 70;

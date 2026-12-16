@@ -14,7 +14,6 @@ import java.util.Random;
  * in un ordine mescolato all'inizio della partita; nell'ultimo piano c'è il guardiano.
  * Anche gli elementi dei guardiani e dell'Ouroboros si decidono all'inizio della partita.
  * Nelle zone più profonde i nemici hanno più vita e colpiscono più forte.
- * I numeri sono provvisori e si sistemano nel bilanciamento.
  */
 public class GeneratoreNemiciPerZona implements GeneratoreNemici {
     private static final List<Elemento> PRINCIPI =
@@ -79,7 +78,7 @@ public class GeneratoreNemiciPerZona implements GeneratoreNemici {
             return creaGuardiano(zona);
         }
         Elemento elemento = ordinePerZona.get(zona).get(Zona.posizioneNellaZona(piano));
-        return creaNemico(zona, elemento);
+        return creaNemicoComune(zona, elemento);
     }
 
     private Nemico creaGuardiano(Zona zona) {
@@ -90,7 +89,7 @@ public class GeneratoreNemiciPerZona implements GeneratoreNemici {
         };
     }
 
-    private Nemico creaNemico(Zona zona, Elemento elemento) {
+    private Nemico creaNemicoComune(Zona zona, Elemento elemento) {
         return switch (zona) {
             case CANTINE -> switch (elemento) {
                 case ZOLFO -> nemico("Ombra di Fuliggine", elemento, 28,

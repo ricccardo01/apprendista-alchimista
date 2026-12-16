@@ -159,7 +159,7 @@ Un combattente che il gioco controlla da solo. Tiene la lista delle sue mosse e 
 
 Il costruttore rifiuta un nemico senza almeno una mossa gratuita. Se i reagenti finiscono, il nemico ha sempre qualcosa da fare e la scelta della mossa non resta mai senza opzioni. `scegliACaso(caso)` (`protected`) sceglie a caso una mossa tra quelle che il nemico può pagare in quel momento. La usano tutti i nemici che non hanno una strategia propria (nemici comuni, Maestro, Chimera), così questo codice è scritto una volta sola.
 
-`GolemDiPiombo` è una classe `final`, cioè non si può estendere: il suo costruttore legge le mosse con `getAzioni()`, e se una sottoclasse riscrivesse quel metodo verrebbe eseguito su un oggetto non ancora finito di costruire. Il compilatore, con tutti gli avvisi attivi, lo segnalava (avviso "this-escape"). Lo stesso vale per `Alchimista`.
+`GolemDiPiombo` è una classe `final`, cioè non si può estendere: il suo costruttore legge le mosse con `getAzioni()`, e se una sottoclasse riscrivesse quel metodo verrebbe eseguito su un oggetto non ancora finito di costruire. Il compilatore, con tutti gli avvisi attivi, lo segnalava (avviso "this-escape"). Lo stesso vale per `Alchimista` e per `Ouroboros`, il cui costruttore sceglie la prima forma successiva leggendo `getElemento()`.
 
 ### `NemicoComune`
 
@@ -215,7 +215,7 @@ Restituisce a chi la beve punti vita, reagenti o entrambi, senza superare i mass
 
 ### `Mercante`
 
-Sa cosa vende e a che prezzo, e fa rispettare le regole dell'acquisto: `puoComprare(alchimista, oggetto)` dice se bastano le monete e se c'è spazio nell'inventario, `vendi(oggetto, alchimista)` fa pagare e mette l'oggetto nell'inventario. Controlla lo spazio prima di far pagare, così nessuno perde monete senza ricevere niente. `trova(nome)` ritrova un oggetto dal nome e serve al caricamento, come `trova` del `Ricettario`. Per vendere un oggetto nuovo basta aggiungerlo all'offerta.
+Sa cosa vende e a che prezzo, e fa rispettare le regole dell'acquisto: `puoComprare(alchimista, oggetto)` dice se bastano le monete e se c'è spazio nell'inventario, `vendi(oggetto, alchimista)` fa pagare e mette l'oggetto nell'inventario. Controlla lo spazio prima di far pagare, così nessuno perde monete senza ricevere niente. `trovaOggetto(nome)` ritrova un oggetto dal nome e serve al caricamento, come `trova` del `Ricettario`. Per vendere un oggetto nuovo basta aggiungerlo all'offerta.
 
 Vende anche gli strumenti. Ha un catalogo di sei: Mortaio di Ferro (9, Neutro, 40 monete), Mazza di Bronzo (10, Neutro, 50), Martello da Fonditore (12, Neutro, 60), Pinze Roventi (8, Zolfo, 40), Bastone d'Alambicco (8, Mercurio, 40) e Guanti di Salgemma (8, Sale, 40). I numeri sono provvisori. Gli strumenti con un elemento fanno meno danno, ma contro il principio giusto lo raddoppiano; quelli neutri danno un danno sicuro. Con l'Ampolla della Chimera gli strumenti con un elemento non fanno mai meno di 8.
 
@@ -251,7 +251,7 @@ Il combattimento scrive nel registro una frase per ogni mossa, per esempio "Verm
 
 Allo stesso modo il combattimento si accorge se un combattente ha cambiato elemento: confronta l'elemento prima e dopo ogni mossa e dopo gli effetti di fine turno. In quel caso scrive "Chimera dell'Alambicco cambia elemento". La frase non dice quale elemento: il giocatore lo vede dal colore solo se l'elemento del nemico è già stato rivelato. Funziona con qualsiasi nemico che cambia elemento, senza controllare di che classe è.
 
-Il combattimento conta anche le statistiche dello scontro, che la grafica mostra alla fine: turni giocati, danni inflitti, danni subiti e reagenti spesi. I danni sono la vita persa davvero: se una fiala da 20 colpisce un nemico che ha solo 10 punti vita, contano 10. Tra i danni subiti conto anche il rinculo dell'Esplosione, perché è vita che l'alchimista perde. Le conto nel modello perché è lì che succedono i colpi, e così posso controllarle con un test.
+Il combattimento conta anche le statistiche dello scontro, che la grafica mostra alla fine: turni giocati, danni inflitti, danni subiti e reagenti spesi. I danni sono la vita persa davvero: se una fiala da 20 colpisce un nemico che ha solo 10 punti vita, contano 10. Tra i danni subiti conto anche il rinculo dell'Esplosione e la vita spesa con la Trasmutazione, perché è vita che l'alchimista perde. Le conto nel modello perché è lì che succedono i colpi, e così posso controllarle con un test.
 
 ### `Zona` (enum)
 

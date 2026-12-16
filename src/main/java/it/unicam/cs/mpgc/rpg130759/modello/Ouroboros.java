@@ -15,9 +15,11 @@ import java.util.Random;
  * diversi da quello attuale: chi ha il Monocolo del Maestro la può vedere.
  * I suoi colpi hanno sempre l'elemento del momento; sceglie le mosse a caso,
  * tra quelle che può pagare.
- * I numeri sono provvisori e si sistemano nel bilanciamento.
+ * La classe è {@code final} perché il costruttore sceglie la prima forma successiva
+ * leggendo {@link #getElemento()}: una sottoclasse che lo riscrivesse lo vedrebbe
+ * eseguire prima di essere costruita.
  */
-public class Ouroboros extends Nemico {
+public final class Ouroboros extends Nemico {
     private static final List<Elemento> FORME =
             List.of(Elemento.ZOLFO, Elemento.MERCURIO, Elemento.SALE);
     private static final int VITA = 100;

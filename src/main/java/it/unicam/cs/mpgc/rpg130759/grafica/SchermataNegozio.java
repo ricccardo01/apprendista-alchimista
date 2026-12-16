@@ -40,7 +40,7 @@ public class SchermataNegozio {
 
         Label titolo = new Label("Il mercante errante");
         titolo.setStyle(Aspetto.STILE_TITOLO);
-        Label testo = new Label("Un mercante ha seguito le tue tracce fin qui. Puoi comprare qualcosa prima di scendere.");
+        Label testo = new Label("Un mercante ha seguito le tue tracce fin qui. Puoi comprare qualcosa prima di proseguire.");
         testo.setStyle(Aspetto.STILE_TESTO);
         stato.setStyle(Aspetto.STILE_TESTO);
         stato.setAlignment(Pos.CENTER);
